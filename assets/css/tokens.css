@@ -109,3 +109,20 @@
   --ok: #a8730a;
   --bad: #c93b3b;
 }
+
+/* Black: completely dark. Pure black ground, no aurora glow (see
+   base.css), and a neutral grey accent so nothing on the page is lit
+   by colour. Dim text stays above 7:1 against #000. */
+[data-theme='black'] {
+  --bg-0: #000000; --bg-1: #0a0a0a; --bg-2: #161616;
+  --blob-1: #000000; --blob-2: #000000; --blob-3: #000000;
+  --accent: #d9d9d9; --accent-2: #a6a6a6;
+  --text: #ededed; --text-dim: #9e9e9e;
+  --surface: rgba(255, 255, 255, 0.04);
+  --surface-2: rgba(255, 255, 255, 0.08);
+  --stroke: rgba(255, 255, 255, 0.11);
+  --track: rgba(255, 255, 255, 0.08);
+  --shadow-card: none;
+  --shadow-soft: none;
+  --on-accent: #000000;
+}

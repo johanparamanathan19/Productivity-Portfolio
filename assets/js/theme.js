@@ -16,6 +16,7 @@ export const THEMES = [
   { id: 'sunset', name: 'Sunset', colors: ['#ff7a4d', '#ffd98a'] },
   { id: 'ocean', name: 'Ocean', colors: ['#1fb0c9', '#9af0e6'] },
   { id: 'lavender', name: 'Lavender', colors: ['#b8a4f0', '#efe6ff'] },
+  { id: 'black', name: 'Black', colors: ['#000000', '#2b2b2b'] },
 ];
 
 export const DEFAULT_THEME = 'forest';
