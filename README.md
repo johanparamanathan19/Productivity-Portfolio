@@ -30,6 +30,7 @@ No framework · no build step · no tracking · nothing leaves your device
 | 🌍 | **[Where Am I in the World?](tools/world/)** | Places your net worth on the global wealth distribution from the UBS Global Wealth Report, and spends as much space on what the percentile leaves out |
 | 🧾 | **[How to Split](tools/split/)** | Takes a bill total, a split ratio, and whatever was really just one person's, and tells you exactly what each person pays |
 | ✨ | **[How to Manifest](tools/manifest/)** | Seven plain steps drawn from *Outsmarting Reality* by Nero Knowledge (get clear, feel it first, let it go), ending in a daily card with an evidence log that only grows |
+| ♟️ | **[Game Theory](tools/game-theory/)** | An interactive board for taking apart any game, from a classroom to a war between states, in five stations built on the *Predictive History* approach: leverage, rules, incentives, nested games, power, hidden coordination, and predictions with falsifiers |
 
 Every tool stores its data in `localStorage`. There is no backend, no account,
 and no analytics — see [SECURITY.md](SECURITY.md) for what that means in practice.
@@ -65,7 +66,8 @@ Then visit <http://localhost:8000>.
     ├── debt/           index.html · debt.css · js/ (model + payoff chart + main)
     ├── world/          index.html · world.css · js/ (model + distribution chart + main)
     ├── split/          index.html · split.css · js/ (model + split bar + main)
-    └── manifest/       index.html · manifest.css · js/ (steps copy + model + main)
+    ├── manifest/       index.html · manifest.css · js/ (steps copy + model + main)
+    └── game-theory/    index.html · game-theory.css · js/ (stations copy + examples + model + drawings + main)
 ```
 
 Three layers, in load order:
@@ -118,6 +120,9 @@ Two parts are worth reading about before changing them:
 - **[How to Manifest](docs/how-to-manifest.md)** — how a 21-chapter book became
   seven steps, what was deliberately left out, why there's no score and no
   streak, and how the copy stays in our own words.
+- **[Game Theory](docs/game-theory.md)** — why a structured board instead of a
+  whiteboard, how the vitality weights became a formula, why the geopolitical
+  example is historical, and the guard rails on the "behind the cave" step.
 
 ## Adding a tool
 
