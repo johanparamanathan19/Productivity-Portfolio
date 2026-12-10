@@ -10,6 +10,13 @@ on `main` — so entries are grouped by date rather than version number.
 
 ### Added
 
+- **How to Manifest** — a guided practice drawn from the practical sections of
+  *Outsmarting Reality* by Nero Knowledge, in seven plain steps: get clear on
+  the desire and the feeling under it, notice the everyday mood and its
+  opposite, choose new beliefs, keep small promises, relax and rehearse a
+  short scene, carry one sentence through the day, and let it go. Ends in a
+  daily card with an evidence log that only grows (no streak to break), plus
+  a "when it goes wrong" screen. Paraphrased throughout; no scoring.
 - **How to Split** — enter the total on a bill, a custom ratio (60/40, not
   just 50/50), and whatever was really just one person's — a PS5, a makeup
   order — and it tells you exactly what each person pays. Individual items
