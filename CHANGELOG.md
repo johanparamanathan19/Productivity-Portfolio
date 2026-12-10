@@ -10,6 +10,20 @@ on `main` — so entries are grouped by date rather than version number.
 
 ### Added
 
+- **Game Theory** — an interactive board for taking apart any game you're in
+  or watching, from a classroom to a war between states, built on the
+  *Predictive History* approach in five stations: the triad (a leverage
+  ladder next to headcount, a casino test for rigged rules, and a
+  convergence point where the strongest players' real incentives meet),
+  context (five pillars and nested-game rings), power (a vitality gauge
+  weighting mass, energy and coordination 1 : 2 : 4, incumbent vs.
+  underdog, and a chess set and escalation ladder for geopolitical games),
+  behind the cave (a coordination test capped by its weakest leg, and three
+  vectors that must agree), and predictions that stay drafts until they have
+  a deadline and a falsifier. Each station teaches with lens cards, quiet
+  "check yourself" nudges and a worked example; three finished boards ship
+  with it (a classroom, a promotion, Athens and Sparta in 432 BC). Several
+  games side by side, JSON export and import, and a print view.
 - **How to Manifest** — a guided practice drawn from the practical sections of
   *Outsmarting Reality* by Nero Knowledge, in seven plain steps: get clear on
   the desire and the feeling under it, notice the everyday mood and its

@@ -104,4 +104,12 @@ export const TOOLS = [
     status: 'live',
     href: 'tools/manifest/',
   },
+  {
+    name: 'Game Theory',
+    tagline: "Take apart any game you're in: who really has leverage, what everyone actually wants, and what would prove you wrong.",
+    icon: '♟️',
+    tags: ['Strategy', 'Guide', 'Thinking'],
+    status: 'live',
+    href: 'tools/game-theory/',
+  },
 ];
