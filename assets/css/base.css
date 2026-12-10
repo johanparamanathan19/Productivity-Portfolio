@@ -83,6 +83,12 @@ a { color: inherit; }
   will-change: transform;
 }
 [data-theme='lavender'] .blob { mix-blend-mode: multiply; opacity: 0.35; }
+/* Black is meant to be completely dark: no glow, no grain, no gradient. */
+[data-theme='black'] .aurora { background: #000; }
+[data-theme='black'] .blob,
+[data-theme='black'] .grain { display: none; }
+[data-theme='black'] .ctrl-primary,
+[data-theme='black'] .ctrl-primary:hover { box-shadow: none; }
 .b1 { background: var(--blob-1); top: -20%; left: -10%; animation: drift1 22s var(--ease-out) infinite alternate; }
 .b2 { background: var(--blob-2); bottom: -25%; right: -12%; animation: drift2 26s var(--ease-out) infinite alternate; }
 .b3 { background: var(--blob-3); top: 30%; right: 20%; opacity: 0.35; animation: drift3 30s var(--ease-out) infinite alternate; }
