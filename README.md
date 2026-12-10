@@ -29,6 +29,7 @@ No framework · no build step · no tracking · nothing leaves your device
 | 🪜 | **[Debt Escape Plan](tools/debt/)** | Charts avalanche vs. snowball payoff for whatever you owe, and prices the interest saved in money and life-hours |
 | 🌍 | **[Where Am I in the World?](tools/world/)** | Places your net worth on the global wealth distribution from the UBS Global Wealth Report, and spends as much space on what the percentile leaves out |
 | 🧾 | **[How to Split](tools/split/)** | Takes a bill total, a split ratio, and whatever was really just one person's, and tells you exactly what each person pays |
+| ✨ | **[How to Manifest](tools/manifest/)** | Seven plain steps drawn from *Outsmarting Reality* by Nero Knowledge (get clear, feel it first, let it go), ending in a daily card with an evidence log that only grows |
 
 Every tool stores its data in `localStorage`. There is no backend, no account,
 and no analytics — see [SECURITY.md](SECURITY.md) for what that means in practice.
@@ -63,7 +64,8 @@ Then visit <http://localhost:8000>.
     ├── fi/             index.html · fi.css · js/ (model + accumulation chart + main)
     ├── debt/           index.html · debt.css · js/ (model + payoff chart + main)
     ├── world/          index.html · world.css · js/ (model + distribution chart + main)
-    └── split/          index.html · split.css · js/ (model + split bar + main)
+    ├── split/          index.html · split.css · js/ (model + split bar + main)
+    └── manifest/       index.html · manifest.css · js/ (steps copy + model + main)
 ```
 
 Three layers, in load order:
@@ -113,6 +115,9 @@ Two parts are worth reading about before changing them:
   items are never touched by the ratio, and why the figures, the bar's
   legend, and the individual-items summary were each written to answer a
   different question instead of repeating one number.
+- **[How to Manifest](docs/how-to-manifest.md)** — how a 21-chapter book became
+  seven steps, what was deliberately left out, why there's no score and no
+  streak, and how the copy stays in our own words.
 
 ## Adding a tool
 

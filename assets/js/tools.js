@@ -96,4 +96,12 @@ export const TOOLS = [
     status: 'live',
     href: 'tools/split/',
   },
+  {
+    name: 'How to Manifest',
+    tagline: 'A step-by-step practice from Outsmarting Reality: get clear, feel it first, then let it go.',
+    icon: '✨',
+    tags: ['Mindset', 'Guide', 'Daily'],
+    status: 'live',
+    href: 'tools/manifest/',
+  },
 ];
