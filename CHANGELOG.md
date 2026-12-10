@@ -17,6 +17,9 @@ on `main` — so entries are grouped by date rather than version number.
   short scene, carry one sentence through the day, and let it go. Ends in a
   daily card with an evidence log that only grows (no streak to break), plus
   a "when it goes wrong" screen. Paraphrased throughout; no scoring.
+- **Black theme** — a seventh option in the theme picker for a completely
+  dark page on every tool: pure black ground, no aurora glow or grain, and a
+  neutral grey accent instead of a colour.
 - **How to Split** — enter the total on a bill, a custom ratio (60/40, not
   just 50/50), and whatever was really just one person's — a PS5, a makeup
   order — and it tells you exactly what each person pays. Individual items
