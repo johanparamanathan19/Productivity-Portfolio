@@ -18,9 +18,12 @@ import { initTheme, mountThemePicker } from '../../../assets/js/theme.js';
 import { bindModals, openModal, closeModal } from '../../../assets/js/modal.js';
 import { load, save } from '../../../assets/js/store.js';
 import { showToast } from '../../../assets/js/toast.js';
+import { h, uid, filled, toggleIn } from '../../../assets/js/dom.js';
+import { field as baseField, chips as baseChips, rating as baseRating } from '../../../assets/js/form.js';
+import { createRail } from '../../../assets/js/rail.js';
 import {
   STATIONS, SCALES, PILLARS, DIRECTIONS, LEVERS, INCENTIVES, CASINO_SIGNS, VERDICTS,
-  RATING_WORDS, RUNGS, STYLES, WAR_PILLARS, PIECES, CONFIDENCE, PRED_STATUS, RINGS,
+  RUNGS, STYLES, WAR_PILLARS, PIECES, CONFIDENCE, PRED_STATUS, RINGS,
   EXAMPLE_FOR_SCALE,
 } from './stations.js';
 import { EXAMPLES, exampleById } from './examples.js';
@@ -62,29 +65,7 @@ function changed() {
   paintRailStatus();
 }
 
-// ---------- DOM helpers ----------
-
-/** h('p', { class: 'x', onclick: fn }, 'text', node): a tiny element builder. */
-function h(tag, attrs = {}, ...children) {
-  const node = document.createElement(tag);
-  for (const [key, value] of Object.entries(attrs)) {
-    if (value === false || value == null) continue;
-    if (key.startsWith('on')) node.addEventListener(key.slice(2), value);
-    else if (key === 'class') node.className = value;
-    else if (key === 'text') node.textContent = value;
-    else if (key in node && typeof value !== 'string') node[key] = value;
-    else node.setAttribute(key, value === true ? '' : value);
-  }
-  for (const child of children.flat(Infinity)) {
-    if (child == null || child === false || child === '') continue;
-    node.append(child instanceof Node ? child : document.createTextNode(String(child)));
-  }
-  return node;
-}
-
-let seq = 0;
-const uid = (p = 'f') => `${p}-${++seq}`;
-const filled = (s) => typeof s === 'string' && s.trim() !== '';
+// ---------- Form controls (shared builders, bound to this tool's save) ----------
 
 /** A region that repaints itself whenever anything changes. */
 function liveRegion(tag, attrs, paint) {
@@ -95,96 +76,9 @@ function liveRegion(tag, attrs, paint) {
   return node;
 }
 
-/**
- * A labelled text input or textarea.
- * @param {{label:string, get:()=>string, set:(v:string)=>void, placeholder?:string, hint?:string, multiline?:boolean, rows?:number, max?:number, focusKey?:string}} o
- */
-function field(o) {
-  const id = uid();
-  const input = h(o.multiline ? 'textarea' : 'input', {
-    id,
-    class: 'input',
-    placeholder: o.placeholder || '',
-    rows: o.multiline ? String(o.rows || 2) : null,
-    type: o.multiline ? null : 'text',
-    maxlength: String(o.max || (o.multiline ? 600 : 160)),
-    autocomplete: 'off',
-    'data-focus': o.focusKey || null,
-  });
-  input.value = o.get();
-  input.addEventListener('input', () => { o.set(input.value); changed(); });
-  const hintId = o.hint ? `${id}-hint` : null;
-  if (hintId) input.setAttribute('aria-describedby', hintId);
-  return h('div', { class: 'field' },
-    h('label', { for: id }, o.label),
-    o.hint && h('p', { class: 'hint', id: hintId }, o.hint),
-    input,
-  );
-}
-
-/**
- * Toggle chips. Updates aria-pressed in place so focus stays put.
- * @param {{label:string, options:Array<{value:string,text:string}>, isOn:(v:string)=>boolean, onToggle:(v:string)=>void, small?:boolean, rerender?:boolean}} o
- */
-function chips(o) {
-  const group = h('div', { class: `chips${o.small ? ' chips-small' : ''}`, role: 'group', 'aria-label': o.label });
-  const paint = () => group.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(o.isOn(b.dataset.value))));
-  for (const opt of o.options) {
-    group.append(h('button', {
-      type: 'button',
-      class: 'chip',
-      'data-value': opt.value,
-      onclick: () => {
-        o.onToggle(opt.value);
-        paint();
-        changed();
-        if (o.rerender) renderView();
-      },
-    }, opt.text));
-  }
-  paint();
-  return group;
-}
-
-function toggleIn(list, value) {
-  const i = list.indexOf(value);
-  if (i === -1) list.push(value);
-  else list.splice(i, 1);
-}
-
-/**
- * A 1–5 rating as five pressable buttons. Pressing the current value
- * clears it back to unrated.
- */
-function rating(label, get, set, hint) {
-  const id = uid('r');
-  const word = h('span', { class: 'rating-word' });
-  const group = h('div', { class: 'rating', role: 'group', 'aria-labelledby': id });
-  const paint = () => {
-    const v = get();
-    group.querySelectorAll('button').forEach((b) => {
-      const n = Number(b.dataset.n);
-      b.setAttribute('aria-pressed', String(n === v));
-      b.classList.toggle('below', n < v);
-    });
-    word.textContent = v ? RATING_WORDS[v] : 'Not rated';
-  };
-  for (let n = 1; n <= 5; n += 1) {
-    group.append(h('button', {
-      type: 'button',
-      class: 'rating-btn',
-      'data-n': String(n),
-      'aria-label': `${n}: ${RATING_WORDS[n]}`,
-      onclick: () => { set(get() === n ? 0 : n); paint(); changed(); },
-    }, String(n)));
-  }
-  paint();
-  return h('div', { class: 'rating-field' },
-    h('span', { class: 'rating-label', id }, label),
-    hint && h('span', { class: 'hint rating-hint' }, hint),
-    h('div', { class: 'rating-row' }, group, word),
-  );
-}
+const field = (o) => baseField({ ...o, onChange: changed });
+const chips = (o) => baseChips({ ...o, onChange: changed });
+const rating = (label, get, set, hint) => baseRating({ label, get, set, hint, onChange: changed });
 
 /** A labelled <select> over the board's players. */
 function playerSelect(label, board, get, set) {
@@ -1144,42 +1038,14 @@ function paintBoardbar() {
 
 // ---------- Rail ----------
 
-const RAIL = [
-  ...STATIONS.map((s) => ({ view: `step-${s.n}`, num: String(s.n), text: s.title })),
+const rail = createRail(railEl, [
+  ...STATIONS.map((st) => ({ view: `step-${st.n}`, num: String(st.n), text: st.title, step: true })),
   { view: 'board', num: '♟', text: 'The board' },
-];
-
-function paintRail() {
-  railEl.replaceChildren(...RAIL.map((r, i) => h('li', {},
-    h('a', { href: `#${r.view}`, class: 'rail-link', 'data-view': r.view },
-      h('span', { class: 'rail-num', 'aria-hidden': 'true' }, r.num),
-      h('span', { class: 'rail-text' }, r.text),
-      i < STATION_COUNT && h('span', { class: 'sr-only rail-state' }),
-    ),
-  )));
-  paintRailStatus();
-}
+]);
 
 function paintRailStatus() {
   const b = active();
-  if (!b) return;
-  const status = stationStatus(b);
-  railEl.querySelectorAll('.rail-link').forEach((link, i) => {
-    if (link.dataset.view === current) link.setAttribute('aria-current', 'step');
-    else link.removeAttribute('aria-current');
-    if (i < STATION_COUNT) {
-      link.classList.toggle('done', status[i]);
-      link.querySelector('.rail-state').textContent = status[i] ? ' (filled in)' : '';
-    }
-  });
-}
-
-function centreRailOn(view) {
-  const link = $(`.rail-link[data-view="${view}"]`);
-  const rail = railEl.parentElement;
-  if (!link || rail.scrollWidth <= rail.clientWidth) return;
-  const li = link.parentElement;
-  rail.scrollTo({ left: li.offsetLeft - (rail.clientWidth - li.offsetWidth) / 2, behavior: 'smooth' });
+  if (b) rail.status(current, stationStatus(b));
 }
 
 // ---------- Routing ----------
@@ -1218,7 +1084,7 @@ function go(view, { focus = true } = {}) {
     const top = viewEl.getBoundingClientRect().top + window.scrollY - 16;
     if (window.scrollY > top) window.scrollTo({ top, behavior: 'smooth' });
   }
-  centreRailOn(current);
+  rail.centre(current);
 }
 
 // ---------- Wiring ----------
@@ -1226,7 +1092,6 @@ function go(view, { focus = true } = {}) {
 function init() {
   initTheme();
   state = normaliseState(load(STORAGE_KEY, null));
-  paintRail();
   go(location.hash.slice(1) || state.lastView, { focus: false });
 
   window.addEventListener('hashchange', () => {

@@ -112,4 +112,12 @@ export const TOOLS = [
     status: 'live',
     href: 'tools/game-theory/',
   },
+  {
+    name: 'Value Generation',
+    tagline: 'What your business is worth to people: how wanted, how scarce, and where new value could come from.',
+    icon: '💎',
+    tags: ['Business', 'Strategy', 'Guide'],
+    status: 'live',
+    href: 'tools/value-generation/',
+  },
 ];

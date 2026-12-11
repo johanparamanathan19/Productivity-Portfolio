@@ -31,6 +31,7 @@ No framework · no build step · no tracking · nothing leaves your device
 | 🧾 | **[How to Split](tools/split/)** | Takes a bill total, a split ratio, and whatever was really just one person's, and tells you exactly what each person pays |
 | ✨ | **[How to Manifest](tools/manifest/)** | Seven plain steps drawn from *Outsmarting Reality* by Nero Knowledge (get clear, feel it first, let it go), ending in a daily card with an evidence log that only grows |
 | ♟️ | **[Game Theory](tools/game-theory/)** | An interactive board for taking apart any game, from a classroom to a war between states, in five stations built on the *Predictive History* approach: leverage, rules, incentives, nested games, power, hidden coordination, and predictions with falsifiers |
+| 💎 | **[Value Generation](tools/value-generation/)** | Work out what your business is worth to the people who buy from it, in seven steps from the *Value Generation* workbook: what people get, where you sit on desirability and scarcity, the seven forms of value, the shuffle, fake value, three games for finding new value, and a strategy hierarchy on one page |
 
 Every tool stores its data in `localStorage`. There is no backend, no account,
 and no analytics — see [SECURITY.md](SECURITY.md) for what that means in practice.
@@ -52,8 +53,9 @@ Then visit <http://localhost:8000>.
 ├── index.html          Portfolio home — hero, tool grid, about
 ├── 404.html            Pages fallback (self-contained)
 ├── assets/
-│   ├── css/            tokens.css · base.css · home.css
+│   ├── css/            tokens.css · base.css · home.css · guide.css (shared by the step-by-step guides)
 │   └── js/             tools.js · theme.js · modal.js · store.js · toast.js · home.js · currency.js
+│                       dom.js · form.js · rail.js (shared builders) · palette.js (⌘K search)
 ├── docs/               Design notes for the non-obvious parts
 └── tools/
     ├── pomodoro/       index.html · pomodoro.css · js/ (12 modules)
@@ -67,7 +69,8 @@ Then visit <http://localhost:8000>.
     ├── world/          index.html · world.css · js/ (model + distribution chart + main)
     ├── split/          index.html · split.css · js/ (model + split bar + main)
     ├── manifest/       index.html · manifest.css · js/ (steps copy + model + main)
-    └── game-theory/    index.html · game-theory.css · js/ (stations copy + examples + model + drawings + main)
+    ├── game-theory/    index.html · game-theory.css · js/ (stations copy + examples + model + drawings + main)
+    └── value-generation/ index.html · value-generation.css · js/ (steps copy + model + value chart + main)
 ```
 
 Three layers, in load order:
@@ -123,6 +126,9 @@ Two parts are worth reading about before changing them:
 - **[Game Theory](docs/game-theory.md)** — why a structured board instead of a
   whiteboard, how the vitality weights became a formula, why the geopolitical
   example is historical, and the guard rails on the "behind the cave" step.
+- **[Value Generation](docs/value-generation.md)** — what "the value of a business"
+  means here (not a valuation), why nothing is scored overall, how the chart
+  splits at 3, and what was left out of the workbook.
 
 ## Adding a tool
 
@@ -135,7 +141,14 @@ Two parts are worth reading about before changing them:
    ```
 3. Copy the inline theme script from an existing page's `<head>`, so the saved
    theme applies before first paint instead of flashing.
-4. Add an entry to `assets/js/tools.js` — the home page grid renders from it.
+4. Add an entry to `assets/js/tools.js` — the home page grid and the ⌘K search
+   both render from it.
+5. Load the search as the page's last script:
+   `<script type="module" src="../../assets/js/palette.js"></script>`. It adds
+   its own button to `.topbar-actions`.
+6. A step-by-step guide can also link `guide.css` and build its fields with
+   `assets/js/form.js` and its step rail with `assets/js/rail.js`, as Manifest,
+   Game Theory and Value Generation do.
 
 ## Theming
 

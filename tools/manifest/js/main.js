@@ -13,6 +13,9 @@ import { initTheme, mountThemePicker } from '../../../assets/js/theme.js';
 import { bindModals, openModal, closeModal } from '../../../assets/js/modal.js';
 import { load, save } from '../../../assets/js/store.js';
 import { showToast } from '../../../assets/js/toast.js';
+import { h, toggleIn } from '../../../assets/js/dom.js';
+import { field as baseField, chips as baseChips } from '../../../assets/js/form.js';
+import { createRail } from '../../../assets/js/rail.js';
 import {
   AREAS, FEELINGS, POLARITY, TOUCHES, CHECKS, EVIDENCE_KINDS, STEPS,
   SCENE_RULES, SETTLE, ALCHEMY, GRACE,
@@ -43,91 +46,28 @@ function changed() {
   paintRailStatus();
 }
 
-// ---------- DOM helper ----------
+// ---------- Form controls (shared builders, bound to this tool's save) ----------
 
 /**
- * h('p', { class: 'x', onclick: fn }, 'text', node) — tiny element builder.
- * Falsy children are skipped so conditional pieces can be inlined.
- */
-function h(tag, attrs = {}, ...children) {
-  const node = document.createElement(tag);
-  for (const [key, value] of Object.entries(attrs)) {
-    if (value === false || value == null) continue;
-    if (key.startsWith('on')) node.addEventListener(key.slice(2), value);
-    else if (key === 'class') node.className = value;
-    else if (key === 'text') node.textContent = value;
-    else if (key in node && typeof value !== 'string') node[key] = value;
-    else node.setAttribute(key, value === true ? '' : value);
-  }
-  for (const child of children.flat()) {
-    if (child == null || child === false || child === '') continue;
-    node.append(child instanceof Node ? child : document.createTextNode(String(child)));
-  }
-  return node;
-}
-
-let fieldSeq = 0;
-
-/**
- * A labelled text input or textarea bound to one answers key.
+ * A labelled text input or textarea bound to one answers key, unless
+ * `value`/`set` are given.
  * @param {{key:string, label:string, placeholder?:string, hint?:string, multiline?:boolean, onInput?:(v:string)=>void, value?:()=>string, set?:(v:string)=>void}} opts
  */
 function field(opts) {
-  const id = `f-${++fieldSeq}`;
-  const get = opts.value || (() => state.answers[opts.key]);
-  const set = opts.set || ((v) => { state.answers[opts.key] = v; });
-  const input = h(opts.multiline ? 'textarea' : 'input', {
-    id,
-    class: 'input',
-    placeholder: opts.placeholder || '',
-    rows: opts.multiline ? 2 : null,
-    type: opts.multiline ? null : 'text',
-    maxlength: opts.multiline ? '400' : '160',
-    autocomplete: 'off',
+  return baseField({
+    label: opts.label,
+    hint: opts.hint,
+    placeholder: opts.placeholder,
+    multiline: opts.multiline,
+    max: opts.multiline ? 400 : 160,
+    get: opts.value || (() => state.answers[opts.key]),
+    set: opts.set || ((v) => { state.answers[opts.key] = v; }),
+    onInput: opts.onInput,
+    onChange: changed,
   });
-  input.value = get();
-  input.addEventListener('input', () => {
-    set(input.value);
-    opts.onInput?.(input.value);
-    changed();
-  });
-  const hintId = opts.hint ? `${id}-hint` : null;
-  if (hintId) input.setAttribute('aria-describedby', hintId);
-  return h('div', { class: 'field' },
-    h('label', { for: id }, opts.label),
-    opts.hint && h('p', { class: 'hint', id: hintId }, opts.hint),
-    input,
-  );
 }
 
-/**
- * A group of toggle chips. Toggling updates aria-pressed in place — no
- * re-render — so focus stays on the chip.
- * @param {{label:string, options:Array<{value:string,text:string}>, isOn:(v:string)=>boolean, onToggle:(v:string)=>void, single?:boolean}} opts
- */
-function chips(opts) {
-  const group = h('div', { class: 'chips', role: 'group', 'aria-label': opts.label });
-  const paint = () => {
-    group.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(opts.isOn(b.dataset.value))));
-  };
-  for (const o of opts.options) {
-    const btn = h('button', { type: 'button', class: 'chip', 'data-value': o.value }, o.text);
-    btn.addEventListener('click', () => {
-      opts.onToggle(o.value);
-      paint();
-      changed();
-    });
-    group.append(btn);
-  }
-  paint();
-  return group;
-}
-
-function toggleIn(list, value) {
-  const i = list.indexOf(value);
-  if (i === -1) list.push(value);
-  else list.splice(i, 1);
-}
+const chips = (opts) => baseChips({ ...opts, onChange: changed });
 
 const fromBook = (source) => h('p', { class: 'from-book' }, 'From the book: ', h('cite', {}, source));
 
@@ -551,33 +491,16 @@ function renderAlchemy() {
 
 // ---------- Rail ----------
 
-const RAIL = [
-  ...STEPS.map((s) => ({ view: `step-${s.n}`, num: String(s.n), text: s.title })),
+const rail = createRail(railEl, [
+  ...STEPS.map((st) => ({ view: `step-${st.n}`, num: String(st.n), text: st.title, step: true })),
   { view: 'card', num: '★', text: 'Your card' },
-];
+]);
 
-function paintRail() {
-  railEl.replaceChildren(...RAIL.map((r, i) => h('li', {},
-    h('a', { href: `#${r.view}`, class: 'rail-link', 'data-view': r.view },
-      h('span', { class: 'rail-num', 'aria-hidden': 'true' }, r.num),
-      h('span', { class: 'rail-text' }, r.text),
-      i < STEP_COUNT && h('span', { class: 'sr-only rail-state' }),
-    ),
-  )));
-  paintRailStatus();
-}
+/** "When it goes wrong" belongs to the card, so the card stays lit there. */
+const railView = (view) => (view === 'alchemy' ? 'card' : view);
 
 function paintRailStatus() {
-  const status = stepStatus(state.answers);
-  railEl.querySelectorAll('.rail-link').forEach((link, i) => {
-    const isCurrent = link.dataset.view === current || (current === 'alchemy' && link.dataset.view === 'card');
-    if (isCurrent) link.setAttribute('aria-current', 'step');
-    else link.removeAttribute('aria-current');
-    if (i < STEP_COUNT) {
-      link.classList.toggle('done', status[i]);
-      link.querySelector('.rail-state').textContent = status[i] ? ' (filled in)' : '';
-    }
-  });
+  rail.status(railView(current), stepStatus(state.answers));
 }
 
 // ---------- Routing ----------
@@ -600,16 +523,7 @@ function go(view, { focus = true } = {}) {
   state.lastView = view;
   persist();
   render({ focus });
-  centreRailOn(view);
-}
-
-/** Scroll only the rail (not the page) so the current step is in view. */
-function centreRailOn(view) {
-  const link = $(`.rail-link[data-view="${view === 'alchemy' ? 'card' : view}"]`);
-  const rail = railEl.parentElement;
-  if (!link || rail.scrollWidth <= rail.clientWidth) return;
-  const li = link.parentElement;
-  rail.scrollTo({ left: li.offsetLeft - (rail.clientWidth - li.offsetWidth) / 2, behavior: 'smooth' });
+  rail.centre(railView(view));
 }
 
 function viewFromHash() {
@@ -623,10 +537,9 @@ function init() {
   initTheme();
   state = normaliseState(load(STORAGE_KEY, null));
   current = viewFromHash() || state.lastView;
-  paintRail();
   if (location.hash.slice(1) !== current) history.replaceState(null, '', `#${current}`);
   render();
-  centreRailOn(current);
+  rail.centre(railView(current));
 
   window.addEventListener('hashchange', () => {
     const view = viewFromHash();
@@ -640,7 +553,7 @@ function init() {
     state = emptyState();
     persist();
     closeModal(resetModal);
-    paintRail();
+    paintRailStatus();
     if (location.hash === '#step-1') go('step-1');
     else location.hash = '#step-1';
     showToast('Cleared. Starting fresh.');

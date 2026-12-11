@@ -7,20 +7,7 @@
  * (aria-hidden); main.js always renders a text equivalent next to it.
  */
 
-const NS = 'http://www.w3.org/2000/svg';
-
-function s(tag, attrs = {}, ...children) {
-  const node = document.createElementNS(NS, tag);
-  for (const [k, v] of Object.entries(attrs)) {
-    if (v == null || v === false) continue;
-    node.setAttribute(k, String(v));
-  }
-  for (const c of children.flat(Infinity)) {
-    if (c == null || c === false) continue;
-    node.append(c instanceof Node ? c : document.createTextNode(String(c)));
-  }
-  return node;
-}
+import { svg as s } from '../../../assets/js/dom.js';
 
 const clip = (text, n) => (text.length > n ? `${text.slice(0, n - 1)}…` : text);
 

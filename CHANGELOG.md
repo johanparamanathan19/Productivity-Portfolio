@@ -10,6 +10,19 @@ on `main` — so entries are grouped by date rather than version number.
 
 ### Added
 
+- **Value Generation** — a guided tool for working out what a business is
+  worth to the people who buy from it, in seven steps from the *Value
+  Generation* workbook by Alex M H Smith: what people get and where else
+  they could get it, a desirability-and-scarcity chart with your
+  competitors on it, the seven forms of value (relief and desire), the
+  shuffle, five fake-value traps and a first-principles check, three games
+  for finding new value (value mixing with a random-category draw, selling
+  beyond the market, cultivating a weakness), and a strategy hierarchy
+  with a stop list. Quiet "be harsh" nudges when an answer looks too kind,
+  and everything comes together on one printable page.
+- **Search from any page** — a search button in every top bar, or ⌘K /
+  Ctrl+K (and "/"), opens a command palette that finds tools by name,
+  tagline and tags, and switches theme.
 - **Game Theory** — an interactive board for taking apart any game you're in
   or watching, from a classroom to a war between states, built on the
   *Predictive History* approach in five stations: the triad (a leverage
@@ -83,6 +96,13 @@ on `main` — so entries are grouped by date rather than version number.
 
 ### Changed
 
+- Shared builders for the step-by-step guides: `dom.js` (element and SVG
+  helpers), `form.js` (fields, chips, 1–5 ratings), `rail.js` (the step
+  rail) and `guide.css`. Manifest and Game Theory now use them instead of
+  their own copies. Their rails now collapse at the same width (600px).
+- The deploy workflow runs on the Node 24 releases of the Pages actions
+  (`checkout` v7, `configure-pages` v6, `upload-pages-artifact` v5,
+  `deploy-pages` v5), and Dependabot keeps them current weekly.
 - Calculator questions rewritten in plain language, with a blank field no
   longer treated as a deliberate zero.
 - README slimmed, with the deep-dive sections moved into `docs/`.

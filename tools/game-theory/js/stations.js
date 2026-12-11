@@ -76,8 +76,6 @@ export const VERDICTS = [
   { id: 'rigged', text: 'Rigged' },
 ];
 
-export const RATING_WORDS = ['', 'Very low', 'Low', 'Middling', 'High', 'Very high'];
-
 /** The escalation ladder, in the framework's ranked order: most decisive first. */
 export const RUNGS = [
   { id: 0, label: 'Narrative', hint: 'the story people believe about who is right and who is winning' },
