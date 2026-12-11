@@ -1,8 +1,7 @@
 /* ============================================================
    Game Theory — tool-specific styles
-   Tokens, chrome, buttons, and modals come from assets/css/.
-   Stations are one reading-width column like How to Manifest;
-   the shared pieces below (rail, fields, chips, notes) follow it.
+   Tokens, chrome, buttons and modals come from base.css; the rail,
+   fields, chips, ratings and step navigation from guide.css.
    Drawings use the theme's variables, so every theme works.
    ============================================================ */
 
@@ -15,212 +14,13 @@
   animation: rise 0.7s var(--ease-out) both;
 }
 
-.lede {
-  margin: 0;
-  padding: 0 4px;
-  max-width: 720px;
-  color: var(--text-dim);
-  font-size: 14.5px;
-  line-height: 1.65;
-}
 .lede em { color: var(--text); }
-
-/* ---------- Step rail -------------------------------------- */
-/* position: relative so the .sr-only labels inside (position: absolute)
-   are clipped by the rail's scroll box instead of widening the page. */
-.rail { position: relative; margin: 0 -4px; overflow-x: auto; scrollbar-width: none; }
-.rail::-webkit-scrollbar { display: none; }
-.rail-list {
-  list-style: none;
-  margin: 0;
-  padding: 4px;
-  display: flex;
-  gap: 6px;
-}
-.rail-link {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 7px 12px 7px 7px;
-  border: 1px solid var(--stroke);
-  border-radius: 999px;
-  background: var(--surface);
-  color: var(--text-dim);
-  font-size: 13px;
-  font-weight: 500;
-  text-decoration: none;
-  white-space: nowrap;
-  transition: background 0.2s, color 0.2s, border-color 0.2s;
-}
-.rail-link:hover { background: var(--surface-2); color: var(--text); }
-.rail-num {
-  display: grid;
-  place-items: center;
-  width: 24px; height: 24px;
-  border-radius: 50%;
-  background: var(--track);
-  font-size: 12px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-.rail-link.done .rail-num { background: var(--accent); color: var(--on-accent); }
-.rail-link[aria-current] { color: var(--text); border-color: var(--accent); background: var(--surface-2); }
-
-/* ---------- The view --------------------------------------- */
-.view { padding: clamp(22px, 4vw, 38px); outline: none; }
-.view[data-view] { animation: fade 0.35s ease both; }
-
-.eyebrow {
-  margin: 0 0 6px;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 1.2px;
-  text-transform: uppercase;
-  color: var(--accent);
-}
-.view-title {
-  margin: 0 0 10px;
-  font-size: clamp(26px, 4.4vw, 34px);
-  line-height: 1.15;
-  overflow-wrap: anywhere;
-  outline: none;
-}
-.why {
-  margin: 0 0 8px;
-  max-width: 640px;
-  color: var(--text-dim);
-  font-size: 15.5px;
-  line-height: 1.65;
-}
-
-.step-body { margin-top: 22px; }
-
-.q { margin: 26px 0 10px; font-size: 17px; font-weight: 500; }
-.q:first-child { margin-top: 0; }
-.q-hint { margin: -4px 0 12px; }
-
-.field { display: flex; flex-direction: column; gap: 7px; margin: 18px 0 0; min-width: 0; }
-.field label { font-size: 14px; font-weight: 600; color: var(--text); }
-.hint { margin: 0; color: var(--text-dim); font-size: 13px; line-height: 1.55; }
-
-.input {
-  width: 100%;
-  min-width: 0;
-  padding: 12px 14px;
-  border: 1px solid var(--stroke);
-  border-radius: 12px;
-  background: var(--surface);
-  color: var(--text);
-  font-family: var(--font-ui);
-  font-size: 15.5px;
-  line-height: 1.5;
-  outline: none;
-  transition: border-color 0.2s, background 0.2s;
-}
-textarea.input { resize: vertical; min-height: 56px; }
-.input::placeholder { color: var(--text-dim); opacity: 0.8; }
-.input:focus { border-color: var(--accent); background: var(--surface-2); }
-select.input { cursor: pointer; }
-select.input option { color: #111; }
-
-/* ---------- Chips ------------------------------------------ */
-.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
-.chip {
-  padding: 8px 14px;
-  border: 1px solid var(--stroke);
-  border-radius: 999px;
-  background: var(--surface);
-  color: var(--text);
-  font-family: var(--font-ui);
-  font-size: 14px;
-  line-height: 1.35;
-  text-align: left;
-  cursor: pointer;
-  transition: background 0.2s, border-color 0.2s, transform 0.2s var(--ease-spring);
-}
-.chip:hover { background: var(--surface-2); }
-.chip:active { transform: scale(0.97); }
-.chip[aria-pressed='true'] {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--on-accent);
-  font-weight: 600;
-}
-
-/* ---------- Notes, the settle box, the scene ---------------- */
-.note {
-  margin: 22px 0 0;
-  padding-left: 14px;
-  border-left: 2px solid var(--accent);
-  color: var(--text-dim);
-  font-size: 14px;
-  line-height: 1.6;
-}
-.note a { color: var(--text); }
-
-.settle {
-  margin: 22px 0 0;
-  padding: 18px 20px;
-  border-radius: var(--radius-md);
-  background: var(--surface);
-  border: 1px solid var(--stroke);
-}
-.settle .q { margin: 0 0 8px; }
-.settle p { margin: 8px 0 0; color: var(--text-dim); font-size: 14.5px; line-height: 1.65; }
-.settle p:first-of-type { margin-top: 0; }
-
-.script {
-  margin: 0;
-  padding: 18px 20px;
-  border-radius: var(--radius-md);
-  background: var(--surface-2);
-  font-family: var(--font-display);
-  font-size: 18px;
-  line-height: 1.6;
-  overflow-wrap: anywhere;
-}
-.script.is-empty { font-family: var(--font-ui); font-size: 14px; color: var(--text-dim); }
-
-.rules { margin: 14px 0 0; padding-left: 20px; color: var(--text-dim); font-size: 14px; line-height: 1.7; }
-
-.link-btn {
-  margin-top: 10px;
-  padding: 0;
-  border: none;
-  background: none;
-  color: var(--accent);
-  font-family: var(--font-ui);
-  font-size: 13.5px;
-  text-align: left;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
-}
-
-/* ---------- Footer: source + nav --------------------------- */
-.from-book { margin: 30px 0 0; color: var(--text-dim); font-size: 12.5px; }
-
-.step-nav {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  margin-top: 24px;
-  padding-top: 20px;
-  border-top: 1px solid var(--stroke);
-}
-.nav-btn { display: inline-flex; align-items: center; text-decoration: none; }
-.nav-btn.danger:hover { color: var(--bad); border-color: var(--bad); }
-
 
 /* ============================================================
    Game Theory's own pieces
    ============================================================ */
 
 .idea .why + .why { margin-top: 10px; }
-.mini-label { margin: 16px 0 0; font-size: 13px; font-weight: 600; color: var(--text); }
-.chips-small { margin-top: 8px; gap: 6px; }
-.chips-small .chip { padding: 6px 12px; font-size: 13px; }
 .view h4 { margin: 0 0 6px; font-family: var(--font-display); font-size: 17px; font-weight: 500; }
 
 /* ---------- Board bar -------------------------------------- */
@@ -240,30 +40,6 @@ select.input option { color: #111; }
 .boardbar select.input { width: auto; }
 .all-link { height: 44px; }
 .rail[hidden] { display: none; }
-
-/* ---------- Ratings ---------------------------------------- */
-.rating-field { display: flex; flex-direction: column; gap: 4px; margin: 14px 0 0; min-width: 0; }
-.rating-label { font-size: 14px; font-weight: 600; }
-.rating-hint { font-size: 12.5px; }
-.rating-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.rating { display: flex; gap: 4px; }
-.rating-btn {
-  width: 36px; height: 36px;
-  border: 1px solid var(--stroke);
-  border-radius: 10px;
-  background: var(--surface);
-  color: var(--text);
-  font-family: var(--font-ui);
-  font-size: 14px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  cursor: pointer;
-  transition: background 0.2s, border-color 0.2s;
-}
-.rating-btn:hover { background: var(--surface-2); }
-.rating-btn.below { background: color-mix(in srgb, var(--accent) 28%, transparent); border-color: transparent; }
-.rating-btn[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-.rating-word { font-size: 13px; color: var(--text-dim); min-width: 72px; }
 
 /* ---------- Cards for players, pillars, vectors, predictions -- */
 .players, .vit-list, .vectors, .preds, .strategies { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
@@ -544,27 +320,17 @@ select.input option { color: #111; }
 input[type='file']:focus-visible + .file-label { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* ---------- Shared bits ------------------------------------ */
-.not-yet { margin: 4px 0 0; color: var(--text-dim); font-size: 14px; }
-.not-yet a { color: var(--accent); }
 .plain-list { margin: 0; padding-left: 18px; font-size: 14.5px; line-height: 1.6; overflow-wrap: anywhere; }
 .plain-list li + li { margin-top: 6px; }
 .promise { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 12px 0 0; font-size: 14.5px; line-height: 1.5; }
 .promise dt { color: var(--text-dim); font-size: 13px; padding-top: 2px; }
 .promise dd { margin: 0; overflow-wrap: anywhere; }
-.card-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; padding-top: 20px; border-top: 1px solid var(--stroke); }
 .card-actions.top { margin-top: 14px; padding-top: 0; border-top: none; }
-.modal-text { margin: 0 0 8px; color: var(--text-dim); font-size: 14.5px; line-height: 1.6; }
-.disclaimer { margin: 0; padding: 0 4px; color: var(--text-dim); font-size: 12px; line-height: 1.6; }
 
 /* ---------- Small screens ---------------------------------- */
 @media (max-width: 640px) {
-  .rail-text { display: none; }
-  .rail-link { padding: 7px; }
-  .rail-link[aria-current] .rail-text { display: inline; }
-  .rail-link[aria-current] { padding-right: 12px; }
   .rings-wrap, .vectors-wrap { grid-template-columns: 1fr; }
   .vit-grid { grid-template-columns: 1fr; }
-  .rating-btn { width: 40px; height: 40px; }
   .ladder-row { grid-template-columns: 1fr; grid-template-areas: 'name' 'bars' 'nums' 'levers'; }
   .zone { padding: 16px; }
 }
