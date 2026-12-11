@@ -1,0 +1,578 @@
+/* ============================================================
+   Manifestation — a scroll story
+   Tokens, chrome, buttons and modals come from assets/css/.
+   Sticky sections (.scrolly > .sticky) are driven by --p (0→1),
+   which js/main.js sets from the scroll position.
+   ============================================================ */
+
+.mf-topbar { width: 100%; max-width: 1180px; }
+
+.mf {
+  width: 100%;
+  max-width: 1180px;
+  display: flex;
+  flex-direction: column;
+}
+
+.kicker {
+  margin: 0 0 14px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 2.4px;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.kicker cite { font-style: italic; text-transform: none; letter-spacing: 0.4px; font-weight: 500; }
+
+.section-title {
+  margin: 0;
+  font-size: clamp(38px, 6.4vw, 72px);
+  font-weight: 300;
+  line-height: 1.02;
+  letter-spacing: -1px;
+}
+
+/* A hairline at the very top that fills as you read. */
+.scroll-meter { position: fixed; inset: 0 0 auto 0; height: 2px; z-index: 50; pointer-events: none; }
+.scroll-meter span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+}
+
+/* ---------- 1. Hero ---------------------------------------- */
+.hero {
+  min-height: calc(100svh - 80px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 40px 0 24px;
+  position: relative;
+}
+.hero-title {
+  margin: 0;
+  font-size: clamp(54px, 12vw, 150px);
+  font-weight: 300;
+  line-height: 0.95;
+  letter-spacing: -2px;
+  background: linear-gradient(120deg, var(--text) 20%, var(--accent-2) 55%, var(--text) 90%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: title-in 1.4s var(--ease-out) both, sheen 9s ease-in-out 1.4s infinite;
+}
+@keyframes title-in { from { opacity: 0; letter-spacing: 18px; filter: blur(10px); } }
+@keyframes sheen { 50% { background-position: 100% 0; } }
+
+.definition {
+  margin: 22px 0 0;
+  max-width: 760px;
+  font-family: var(--font-display);
+  font-size: clamp(21px, 2.9vw, 31px);
+  font-weight: 300;
+  line-height: 1.4;
+}
+.js .definition .word {
+  display: inline-block;
+  animation: word-in 0.9s var(--ease-out) both;
+  animation-delay: calc(0.9s + var(--i) * 70ms);
+}
+@keyframes word-in { from { opacity: 0; transform: translateY(12px); filter: blur(6px); } }
+
+.balance {
+  position: relative;
+  width: min(640px, 100%);
+  margin: 34px 0 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  animation: fade 1s ease 2.4s both;
+}
+.balance-canvas { grid-column: 1 / -1; width: 100%; height: 120px; display: block; }
+.balance-side {
+  margin: 4px 0 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(18px, 2.4vw, 24px);
+  color: var(--accent-2);
+}
+.balance-with { text-align: left; }
+.balance-without { text-align: right; }
+
+.hero-note {
+  margin: 26px 0 0;
+  max-width: 560px;
+  color: var(--text-dim);
+  font-size: 15px;
+  line-height: 1.7;
+  animation: fade 1s ease 3s both;
+}
+
+.scroll-cue {
+  margin-top: 40px;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-dim);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 2.4px;
+  text-transform: uppercase;
+  text-decoration: none;
+  animation: fade 1s ease 3.4s both;
+}
+.scroll-cue-line {
+  width: 1px;
+  height: 46px;
+  background: linear-gradient(var(--accent), transparent);
+  transform-origin: top;
+  animation: cue 2.2s ease-in-out infinite;
+}
+@keyframes cue { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); transform-origin: top; } 51% { transform-origin: bottom; } 100% { transform: scaleY(0); transform-origin: bottom; } }
+
+/* ---------- Sticky scroll sections ------------------------- */
+.scrolly { position: relative; height: calc(var(--len, 3) * 100svh); }
+.sticky {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+
+/* ---------- 2. Frequency ----------------------------------- */
+.freq .sticky { display: grid; place-items: center; }
+.freq-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.freq-inner { position: relative; text-align: center; padding: 0 8px; }
+
+.freq-word {
+  --amp: 0.25;
+  margin: 0;
+  font-size: clamp(60px, 15.5vw, 210px);
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: -2px;
+  white-space: nowrap;
+}
+.freq-word .vib {
+  display: inline-block;
+  animation: hum 0.11s steps(2) infinite;
+}
+.freq-word .letter {
+  display: inline-block;
+  color: var(--text);
+  text-shadow:
+    calc(var(--amp) * 4px) 0 0 color-mix(in srgb, var(--accent) 70%, transparent),
+    calc(var(--amp) * -4px) 0 0 color-mix(in srgb, var(--accent-2) 55%, transparent),
+    0 0 calc(var(--amp) * 40px) color-mix(in srgb, var(--accent) 60%, transparent);
+  animation: vibrate 0.9s ease-in-out infinite;
+  animation-delay: calc(var(--i) * -0.09s);
+}
+/* Each letter rides a travelling sine; the whole word also hums. */
+@keyframes vibrate {
+  0%, 100% { transform: translateY(calc(var(--amp) * 9px)); }
+  50% { transform: translateY(calc(var(--amp) * -9px)); }
+}
+@keyframes hum {
+  0% { transform: translateX(calc(var(--amp) * -0.8px)); }
+  100% { transform: translateX(calc(var(--amp) * 0.8px)); }
+}
+
+.freq-lines {
+  position: relative;
+  max-width: 600px;
+  margin: 26px auto 0;
+  min-height: 190px;
+  padding: 14px 18px;
+  border-radius: 24px;
+  background: radial-gradient(ellipse at center, color-mix(in srgb, var(--bg-0) 60%, transparent) 35%, transparent 75%);
+}
+.freq-lines p {
+  margin: 0 0 12px;
+  font-size: clamp(15.5px, 1.8vw, 18px);
+  line-height: 1.6;
+  color: var(--text-dim);
+}
+.freq-lines strong { color: var(--text); font-weight: 600; }
+.js .reveal-at { opacity: 0; transform: translateY(14px); filter: blur(4px); transition: opacity 0.8s var(--ease-out), transform 0.8s var(--ease-out), filter 0.8s; }
+.js .reveal-at.is-in { opacity: 1; transform: none; filter: none; }
+
+/* ---------- 3. The seven keys ------------------------------ */
+.keys .sticky {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  gap: 8px 40px;
+  padding: 7vh 0 4vh;
+}
+.keys-head { grid-column: 1 / -1; }
+.keys-sub { margin: 12px 0 0; max-width: 560px; color: var(--text-dim); font-size: 15px; line-height: 1.6; }
+
+.keys-stage { position: relative; min-height: 0; display: flex; flex-direction: column; }
+.keys-canvas { flex: 1; width: 100%; min-height: 220px; display: block; }
+.keys-status {
+  align-self: flex-start;
+  margin: 6px 0 0;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--stroke);
+  background: var(--surface);
+  font-size: 12.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-dim);
+  transition: color 0.4s, border-color 0.4s, box-shadow 0.6s;
+}
+.keys-status.is-clean { color: var(--text); border-color: var(--accent); box-shadow: 0 0 24px -6px var(--accent); }
+
+.keys-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  align-self: center;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.key {
+  display: flex;
+  gap: 14px;
+  padding: 9px 12px;
+  border-radius: 14px;
+  cursor: pointer;
+  transition: background 0.4s;
+}
+.key:hover { background: var(--surface); }
+.key-num {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  border: 1px solid var(--stroke);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-dim);
+  transition: background 0.4s, color 0.4s, border-color 0.4s, box-shadow 0.4s;
+}
+.key h3 {
+  margin: 3px 0 0;
+  font-family: var(--font-ui);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-dim);
+  transition: color 0.4s, font-size 0.4s;
+}
+.key-body p {
+  margin: 0;
+  max-height: 0;
+  opacity: 0;
+  overflow: hidden;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--text-dim);
+  transition: max-height 0.6s var(--ease-out), opacity 0.5s, margin 0.5s;
+}
+.key-ask { font-family: var(--font-display); font-style: italic; color: var(--accent-2) !important; }
+
+.key.is-aligned .key-num { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.key.is-aligned h3 { color: var(--text); }
+.key.is-active { background: var(--surface); }
+.key.is-active .key-num { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 25%, transparent); }
+.key.is-active h3 { color: var(--text); font-size: 19px; }
+.key.is-active .key-body p { max-height: 160px; opacity: 1; margin-top: 8px; }
+
+/* ---------- 4. The chain ----------------------------------- */
+.chain .sticky {
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  justify-items: center;
+  padding: 7vh 0 5vh;
+  text-align: center;
+}
+.chain-steps {
+  list-style: none;
+  margin: 22px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+}
+.chain-steps li { display: flex; align-items: center; gap: 6px; }
+.chain-steps li + li::before {
+  content: '→';
+  color: var(--text-dim);
+  opacity: 0.6;
+  transition: color 0.4s, opacity 0.4s;
+}
+.chain-steps li.is-past + li::before,
+.chain-steps li.is-active::before { color: var(--accent); opacity: 1; }
+.chain-steps span {
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--stroke);
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-dim);
+  transition: all 0.45s var(--ease-out);
+}
+.chain-steps li.is-past span { color: var(--text); border-color: color-mix(in srgb, var(--accent) 50%, transparent); }
+.chain-steps li.is-active span {
+  color: var(--on-accent);
+  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 0 26px -4px var(--accent);
+  transform: scale(1.06);
+}
+
+.chain-canvas { width: 100%; height: 100%; min-height: 200px; display: block; }
+
+.chain-captions { position: relative; width: min(620px, 100%); min-height: 120px; }
+.chain-cap {
+  position: absolute;
+  inset: 0 0 auto 0;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.6s var(--ease-out), transform 0.6s var(--ease-out);
+  pointer-events: none;
+}
+.chain-cap.is-active { opacity: 1; transform: none; }
+.chain-cap h3 { margin: 0 0 6px; font-size: 24px; font-weight: 400; }
+.chain-cap p { margin: 0; color: var(--text-dim); font-size: 15.5px; line-height: 1.65; }
+/* Without script, every caption simply stacks. */
+html:not(.js) .chain-cap { position: static; opacity: 1; transform: none; margin-bottom: 14px; }
+
+/* ---------- 5. The laws ------------------------------------ */
+.laws { padding: 16vh 0 6vh; }
+.laws-head { text-align: center; max-width: 640px; margin: 0 auto 30px; }
+.laws-sub { margin: 14px 0 0; color: var(--text-dim); font-size: 15.5px; line-height: 1.6; }
+
+.law-group {
+  margin: 56px 0 18px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 2.2px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+.law-group::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, var(--stroke), transparent); }
+
+.law-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 16px;
+}
+.law {
+  position: relative;
+  padding: 24px 24px 22px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--stroke);
+  background: var(--surface);
+  overflow: hidden;
+  transition: border-color 0.4s, transform 0.5s var(--ease-out), background 0.4s;
+}
+.law::before {
+  content: '';
+  position: absolute;
+  inset: -40% -40% auto auto;
+  width: 220px; height: 220px;
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%);
+  opacity: 0;
+  transition: opacity 0.6s;
+  pointer-events: none;
+}
+.law:hover { border-color: color-mix(in srgb, var(--accent) 55%, transparent); transform: translateY(-4px); }
+.law:hover::before { opacity: 1; }
+.law h4 { margin: 16px 0 6px; font-family: var(--font-display); font-size: 23px; font-weight: 400; line-height: 1.2; }
+.law p { margin: 0 0 10px; font-size: 14.5px; line-height: 1.6; color: var(--text-dim); }
+.law .law-rule { color: var(--text); font-size: 15.5px; font-weight: 500; }
+.law-do {
+  margin: 14px 0 0 !important;
+  padding-top: 12px;
+  border-top: 1px solid var(--stroke);
+  color: var(--text) !important;
+}
+.law-do span {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.js .law, .js .law-group, .js .laws-head, .js .outro {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.9s var(--ease-out) var(--d, 0ms), transform 0.9s var(--ease-out) var(--d, 0ms), border-color 0.4s, background 0.4s;
+}
+.js .law.is-in, .js .law-group.is-in, .js .laws-head.is-in, .js .outro.is-in { opacity: 1; transform: none; }
+.js .law.is-in:hover { transform: translateY(-4px); transition-delay: 0ms; }
+
+/* ---------- Law glyphs: one small animated mark per law ----- */
+.law-glyph {
+  position: relative;
+  display: block;
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+}
+.law-glyph::before, .law-glyph::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+}
+/* A centre dot, shared by most glyphs. */
+.law-glyph::before {
+  width: 8px; height: 8px;
+  left: 50%; top: 50%;
+  margin: -4px 0 0 -4px;
+  background: var(--accent-2);
+  box-shadow: 0 0 10px var(--accent);
+}
+
+/* within: a ring that pushes outward from the centre */
+.glyph-within::after, .glyph-magnify::after {
+  inset: 50%;
+  border: 1.5px solid var(--accent);
+  animation: ring-out 2.4s var(--ease-out) infinite;
+}
+@keyframes ring-out { from { inset: 50%; opacity: 1; } to { inset: -6px; opacity: 0; } }
+.glyph-magnify::after { animation-duration: 1.3s; }
+
+/* above: a small circle mirrored above a larger one */
+.glyph-above::before { top: 30%; width: 6px; height: 6px; margin: -3px 0 0 -3px; animation: bob 3s ease-in-out infinite; }
+.glyph-above::after { left: 50%; top: 66%; width: 12px; height: 12px; margin: -6px 0 0 -6px; border: 1.5px solid var(--accent); animation: bob 3s ease-in-out infinite reverse; }
+@keyframes bob { 50% { transform: translateY(-3px); } }
+
+/* attention: a ring closing in on the dot */
+.glyph-attention::after { inset: 4px; border: 1.5px dashed var(--accent); animation: close-in 2.6s ease-in-out infinite; }
+@keyframes close-in { 50% { inset: 15px; opacity: 0.4; transform: rotate(90deg); } }
+
+/* emotion: a heartbeat */
+.glyph-emotion::before { animation: beat 1.4s ease-in-out infinite; }
+@keyframes beat { 0%, 40%, 100% { transform: scale(1); } 15% { transform: scale(1.7); } 28% { transform: scale(1.2); } }
+
+/* loop + exchange: something in orbit */
+.glyph-loop::after, .glyph-exchange::after {
+  inset: 5px;
+  border: 1.5px solid transparent;
+  border-top-color: var(--accent);
+  border-right-color: var(--accent);
+  animation: spin 2.2s linear infinite;
+}
+.glyph-exchange::before { animation: orbit 2.2s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes orbit { from { transform: rotate(0deg) translateX(11px); } to { transform: rotate(-360deg) translateX(11px); } }
+
+/* compound: a dot that grows in steps */
+.glyph-compound::before { animation: grow 3s steps(4) infinite; }
+@keyframes grow { from { transform: scale(0.6); } to { transform: scale(2.6); } }
+
+/* polarity: half lit, slowly turning */
+.glyph-polarity { background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 55%, transparent) 50%, transparent 50%); animation: spin 6s linear infinite; }
+.glyph-polarity::before { display: none; }
+
+/* rhythm: a pendulum */
+.glyph-rhythm::after {
+  left: 50%; top: 4px;
+  width: 2px; height: 26px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: linear-gradient(var(--dim, transparent), var(--accent));
+  transform-origin: top center;
+  animation: swing 2s ease-in-out infinite;
+}
+.glyph-rhythm::before { top: auto; bottom: 7px; animation: swing-dot 2s ease-in-out infinite; transform-origin: 50% -26px; }
+@keyframes swing { 0%, 100% { transform: rotate(32deg); } 50% { transform: rotate(-32deg); } }
+@keyframes swing-dot { 0%, 100% { transform: rotate(32deg); } 50% { transform: rotate(-32deg); } }
+
+/* chairs: two seats, the light moves to "having" */
+.glyph-chairs::before { left: 32%; animation: hop 3s ease-in-out infinite; }
+.glyph-chairs::after { left: 68%; top: 50%; width: 8px; height: 8px; margin: -4px 0 0 -4px; border: 1.5px solid var(--accent); }
+@keyframes hop { 0%, 30% { left: 32%; } 60%, 100% { left: 68%; } }
+
+/* release: a dot that drifts up and away */
+.glyph-release::before { animation: drift 3s ease-in infinite; }
+@keyframes drift { 0% { transform: translateY(8px); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(-16px); opacity: 0; } }
+
+/* calm: a flat, breathing line */
+.glyph-calm::before { width: 26px; height: 2px; margin: -1px 0 0 -13px; border-radius: 1px; animation: breathe 4s ease-in-out infinite; }
+@keyframes breathe { 50% { transform: scaleX(0.55); opacity: 0.6; } }
+
+/* ceiling: a dot rising to a line */
+.glyph-ceiling::after { left: 9px; right: 9px; top: 12px; height: 2px; border-radius: 1px; background: var(--accent); }
+.glyph-ceiling::before { animation: rise-to 2.6s ease-in-out infinite; }
+@keyframes rise-to { 0% { transform: translateY(12px); } 60%, 100% { transform: translateY(-5px); } }
+
+/* sequence: light running along a line, left to right */
+.glyph-sequence::after { left: 8px; right: 8px; top: 50%; height: 1.5px; margin-top: -0.75px; border-radius: 1px; background: color-mix(in srgb, var(--accent) 45%, transparent); }
+.glyph-sequence::before { z-index: 1; animation: run 2s linear infinite; }
+@keyframes run { from { transform: translateX(-14px); opacity: 0; } 20%, 80% { opacity: 1; } to { transform: translateX(14px); opacity: 0; } }
+
+/* ---------- 6. Outro --------------------------------------- */
+.outro {
+  position: relative;
+  min-height: 90svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 10vh 0;
+}
+.outro-canvas { position: absolute; left: 0; right: 0; top: 50%; height: 220px; margin-top: -110px; width: 100%; opacity: 0.6; pointer-events: none; }
+.outro-title {
+  position: relative;
+  margin: 0;
+  font-size: clamp(40px, 7.5vw, 88px);
+  font-weight: 300;
+  font-style: italic;
+  line-height: 1.08;
+}
+.outro-text { position: relative; margin: 26px 0 30px; max-width: 560px; color: var(--text-dim); font-size: 16px; line-height: 1.7; }
+.outro-btn { position: relative; display: inline-flex; align-items: center; text-decoration: none; height: auto; padding: 14px 24px; line-height: 1.3; }
+
+.disclaimer { margin: 0 auto 24px; max-width: 720px; text-align: center; color: var(--text-dim); font-size: 12px; line-height: 1.6; }
+
+/* ---------- Small screens ---------------------------------- */
+@media (max-width: 820px) {
+  .keys .sticky {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(180px, 34svh) 1fr;
+    gap: 10px;
+    padding: 5svh 0 3svh;
+  }
+  .keys-sub { display: none; }
+  .keys-list { align-self: start; }
+  .key { padding: 5px 8px; }
+  .key:not(.is-active) .key-body h3 { font-size: 14px; }
+  .key:not(.is-active):not(.is-aligned) { opacity: 0.75; }
+  .key-num { width: 24px; height: 24px; font-size: 11.5px; }
+  .key.is-active h3 { font-size: 17px; }
+  .key.is-active .key-body p { font-size: 13.5px; margin-top: 4px; }
+  .key .key-ask { display: none; }
+
+  .chain .sticky { padding: 5svh 0 3svh; }
+  .chain-steps span { padding: 5px 10px; font-size: 12px; }
+  .chain-cap h3 { font-size: 20px; }
+  .chain-cap p { font-size: 14.5px; }
+}
+
+/* ---------- Reduced motion --------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .freq-word .letter, .freq-word .vib { animation: none; }
+  .law-glyph, .law-glyph::before, .law-glyph::after { animation: none !important; }
+  .js .definition .word { animation: none; }
+}

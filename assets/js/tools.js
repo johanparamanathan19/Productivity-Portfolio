@@ -105,6 +105,14 @@ export const TOOLS = [
     href: 'tools/manifest/',
   },
   {
+    name: 'Manifestation',
+    tagline: 'The theory, scroll by scroll: the seven keys of a frequency, how attention becomes reality, and the laws behind it.',
+    icon: '〰️',
+    tags: ['Mindset', 'Theory', 'Frequency'],
+    status: 'live',
+    href: 'tools/manifestation/',
+  },
+  {
     name: 'Game Theory',
     tagline: "Take apart any game you're in: who really has leverage, what everyone actually wants, and what would prove you wrong.",
     icon: '♟️',

@@ -30,6 +30,7 @@ No framework · no build step · no tracking · nothing leaves your device
 | 🌍 | **[Where Am I in the World?](tools/world/)** | Places your net worth on the global wealth distribution from the UBS Global Wealth Report, and spends as much space on what the percentile leaves out |
 | 🧾 | **[How to Split](tools/split/)** | Takes a bill total, a split ratio, and whatever was really just one person's, and tells you exactly what each person pays |
 | ✨ | **[How to Manifest](tools/manifest/)** | Seven plain steps drawn from *Outsmarting Reality* by Nero Knowledge (get clear, feel it first, let it go), ending in a daily card with an evidence log that only grows |
+| 〰️ | **[Manifestation](tools/manifestation/)** | The theory behind *Outsmarting Reality*, told as you scroll: the definition (good with it, good without it), a vibrating Frequency, the seven keys that build one coming into phase, how attention becomes vibration, frequency and then physical reality, and the book's laws |
 | ♟️ | **[Game Theory](tools/game-theory/)** | An interactive board for taking apart any game, from a classroom to a war between states, in five stations built on the *Predictive History* approach: leverage, rules, incentives, nested games, power, hidden coordination, and predictions with falsifiers |
 | 💎 | **[Value Generation](tools/value-generation/)** | Work out what your business is worth to the people who buy from it, in seven steps from the *Value Generation* workbook: what people get, where you sit on desirability and scarcity, the seven forms of value, the shuffle, fake value, three games for finding new value, and a strategy hierarchy on one page |
 
@@ -69,6 +70,7 @@ Then visit <http://localhost:8000>.
     ├── world/          index.html · world.css · js/ (model + distribution chart + main)
     ├── split/          index.html · split.css · js/ (model + split bar + main)
     ├── manifest/       index.html · manifest.css · js/ (steps copy + model + main)
+    ├── manifestation/  index.html · manifestation.css · js/ (canvas plumbing + scenes + scroll story)
     ├── game-theory/    index.html · game-theory.css · js/ (stations copy + examples + model + drawings + main)
     └── value-generation/ index.html · value-generation.css · js/ (steps copy + model + value chart + main)
 ```
@@ -123,6 +125,9 @@ Two parts are worth reading about before changing them:
 - **[How to Manifest](docs/how-to-manifest.md)** — how a 21-chapter book became
   seven steps, what was deliberately left out, why there's no score and no
   streak, and how the copy stays in our own words.
+- **[Manifestation](docs/manifestation.md)** — why a scroll story instead of a
+  tool, how each animation stands for an idea (seven waves into phase,
+  steam into ice), which laws were picked, and why the words live in the HTML.
 - **[Game Theory](docs/game-theory.md)** — why a structured board instead of a
   whiteboard, how the vitality weights became a formula, why the geopolitical
   example is historical, and the guard rails on the "behind the cave" step.
