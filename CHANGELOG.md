@@ -10,6 +10,13 @@ on `main` — so entries are grouped by date rather than version number.
 
 ### Added
 
+- **Manifestation** — a scroll story that lays out the theory of *Outsmarting
+  Reality* by Nero Knowledge: the book's definition (no longer emotionally
+  dependent on seeing reality change; good with it and good without it), a
+  vibrating "Frequency", the seven keys of a frequency drawn as seven waves
+  that come into phase as you scroll, the chain from attention to vibration,
+  frequency and physical reality, and fourteen of the book's laws in three
+  groups. Follows the theme, and holds still under reduced motion.
 - **Value Generation** — a guided tool for working out what a business is
   worth to the people who buy from it, in seven steps from the *Value
   Generation* workbook by Alex M H Smith: what people get and where else
