@@ -23,14 +23,15 @@
 .dash h2:focus { outline: none; }
 
 .dash-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 14px 24px; }
-.dash-head h2 { font-size: 20px; font-weight: 500; }
-.dash-income {
+.dash-head h2 { display: flex; align-items: center; gap: 9px; font-size: 18px; font-weight: 500; }
+.dash-totals { display: flex; flex-wrap: wrap; gap: 18px clamp(32px, 6vw, 64px); }
+.dash-total {
   font-family: var(--font-display);
-  font-size: clamp(34px, 6vw, 50px);
+  font-size: clamp(34px, 5vw, 46px);
   line-height: 1.2;
   font-variant-numeric: tabular-nums;
 }
-.dash-income span { font-family: var(--font-ui); font-size: 14.5px; color: var(--text-dim); }
+.dash-total.is-short { color: var(--bad); }
 .dash-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
 
 /* ---------- Bar -------------------------------------------- */
@@ -40,7 +41,7 @@
 .dash-nice { background: var(--dash-nice); }
 .dash-saving { background: var(--dash-saving); }
 /* Not a group of its own, so it gets a hatch instead of a colour. */
-.dash-seg.dash-left, .dash-left-key {
+.dash-left {
   background: repeating-linear-gradient(135deg, var(--stroke) 0 4px, var(--track) 4px 8px);
 }
 .dash-key { flex: none; width: 12px; height: 12px; border-radius: 3px; }
@@ -62,8 +63,6 @@
 .dash-details dt { min-width: 0; color: var(--text-dim); overflow-wrap: anywhere; }
 .dash-details dd { flex: none; font-variant-numeric: tabular-nums; }
 
-p.dash-left { display: flex; align-items: center; gap: 9px; color: var(--text-dim); font-size: 14px; }
-
 /* ---------- Next step --------------------------------------- */
 .dash-next {
   display: flex;
@@ -82,7 +81,7 @@ p.dash-left { display: flex; align-items: center; gap: 9px; color: var(--text-di
 
 /* ---------- Setup ------------------------------------------- */
 .dash-intro { padding-top: 6px; color: var(--text-dim); font-size: 14.5px; line-height: 1.6; max-width: 60ch; }
-.dash-form { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 18px; }
+.dash-form { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 18px; }
 .dash-field { display: flex; flex-direction: column; justify-content: flex-end; gap: 7px; }
 .dash-field label { color: var(--text-dim); font-size: 13px; font-weight: 500; }
 .dash-field input, .dash-currency {
