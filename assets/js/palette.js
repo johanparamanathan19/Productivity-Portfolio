@@ -44,6 +44,15 @@ function buildEntries() {
 
   const actions = [
     {
+      id: 'go:my-numbers',
+      group: 'Actions',
+      icon: '🔢',
+      title: 'My Numbers',
+      detail: 'Your pay, bills and savings, entered once for every money tool',
+      keywords: 'profile money income salary savings figures settings',
+      run: () => { location.href = new URL('my-numbers/', ROOT).href; },
+    },
+    {
       id: 'go:home',
       group: 'Actions',
       icon: '⌂',

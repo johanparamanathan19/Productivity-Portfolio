@@ -8,6 +8,8 @@
 import { initTheme, mountThemePicker } from '../../../assets/js/theme.js';
 import { bindModals, openModal } from '../../../assets/js/modal.js';
 import { load, save } from '../../../assets/js/store.js';
+import { defaultCurrency, pull } from '../../../assets/js/profile.js';
+import { mountProfileStrip } from '../../../assets/js/profile-strip.js';
 import { showToast } from '../../../assets/js/toast.js';
 import { CURRENCIES, buildFormatter } from '../../../assets/js/currency.js';
 import { CATEGORIES, evaluate } from './model.js';
@@ -59,6 +61,8 @@ const NUMBER_FIELDS = [
 // ---------- Formatting ----------
 
 let money = (n) => String(Math.round(n));
+/** The My Numbers strip, once mounted. See assets/js/profile-strip.js. */
+let profileStrip = null;
 
 const hours = (n) =>
   n >= 160 ? `${(n / 160).toFixed(1)} months of work` : `${Math.round(n)} hours of work`;
@@ -318,15 +322,29 @@ function update({ persist = true } = {}) {
   el.essentialsFill.hidden = isBlank(state.income) || !isBlank(state.essentials);
 
   render(state);
-  if (persist) save(STORAGE_KEY, state);
+  if (persist) {
+    save(STORAGE_KEY, state);
+    profileStrip?.edited();
+  }
 }
 
 function init() {
   initTheme();
   populateSelects();
 
-  writeForm({ ...DEFAULTS, ...load(STORAGE_KEY, {}) });
-  update({ persist: false });
+  const saved = { ...DEFAULTS, ...load(STORAGE_KEY, {}) };
+  const patch = pull('affordability', saved);
+  writeForm({ ...saved, ...patch });
+  update({ persist: Object.keys(patch).length > 0 });
+
+  profileStrip = mountProfileStrip('affordability', {
+    form: el.form,
+    read: readForm,
+    write: (patch) => {
+      writeForm({ ...readForm(), ...patch });
+      update();
+    },
+  });
 
   // Recalculate as they type; `change` catches the selects and radios.
   el.form.addEventListener('input', () => update());
@@ -334,7 +352,7 @@ function init() {
   el.currency.addEventListener('change', () => update());
 
   $('#reset-btn').addEventListener('click', () => {
-    writeForm(DEFAULTS);
+    writeForm({ ...DEFAULTS, currency: defaultCurrency() });
     update();
     showToast('Cleared');
   });

@@ -133,6 +133,24 @@
   gap: 18px;
 }
 
+/* My Numbers sits above the grid because it feeds the tools below it. */
+.numbers-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 18px 24px;
+  margin-bottom: 18px;
+  border-radius: var(--radius-md);
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 0.3s;
+}
+.numbers-card:hover { border-color: var(--accent); }
+.numbers-card strong { font-family: var(--font-display); font-size: 18px; font-weight: 500; }
+.numbers-card-text { display: block; margin-top: 3px; color: var(--text-dim); font-size: 14px; line-height: 1.55; }
+.numbers-card .tool-open { flex: none; }
+
 .tool-card {
   position: relative;
   display: flex;

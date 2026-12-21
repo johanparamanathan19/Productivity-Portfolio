@@ -105,7 +105,8 @@ counter-intuitive thing here.
 
 ## The prefill trap
 
-The tool prefills from `runway.data` and `afford.inputs` on first run only,
+With [My Numbers](my-numbers.md) filled in, the tool takes its figures from there.
+Without it, the tool prefills from `runway.data` and `afford.inputs` on first run only,
 persisting immediately, the same pattern `tools/runway/js/main.js` documents.
 
 It deliberately does **not** prefill invested assets from either tool's savings

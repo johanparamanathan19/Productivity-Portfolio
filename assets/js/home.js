@@ -4,6 +4,7 @@
 
 import { TOOLS } from './tools.js';
 import { initTheme, mountThemePicker } from './theme.js';
+import { PROFILE_FIELDS, isBlank, loadProfile } from './profile.js';
 import { bindModals, openModal } from './modal.js';
 
 const ARROW_ICON =
@@ -72,9 +73,21 @@ function renderTools() {
   grid.replaceChildren(...TOOLS.map(toolCard));
 }
 
+function renderNumbersCard() {
+  const profile = loadProfile();
+  const filled = profile ? PROFILE_FIELDS.filter((f) => !isBlank(profile[f])).length : 0;
+  document.querySelector('#numbers-card-action').textContent = profile ? 'Edit' : 'Set up';
+  document.querySelector('#numbers-card-text').textContent = profile
+    ? `${filled} of ${PROFILE_FIELDS.length} figures filled in. The money tools use them.`
+    : 'Enter your pay, bills and savings once, and the money tools use them.';
+}
+
 function init() {
   initTheme();
   renderTools();
+  renderNumbersCard();
+  // The Back button can restore this page from memory with an old count.
+  window.addEventListener('pageshow', renderNumbersCard);
 
   const themeModal = document.querySelector('#theme-modal');
   mountThemePicker(document.querySelector('#theme-grid'));

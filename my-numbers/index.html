@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="forest">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#2f7d5b" />
+  <meta name="description" content="Enter your pay, bills and savings once, and every money tool on the site uses them. Stored only in your browser." />
+  <title>My Numbers — your figures, entered once</title>
+
+  <!-- Apply the saved theme before first paint. See assets/js/theme.js. -->
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('site.theme');
+        if (t) document.documentElement.setAttribute('data-theme', t);
+      } catch (e) { /* storage unavailable — the default theme stands */ }
+    })();
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/css/tokens.css" />
+  <link rel="stylesheet" href="../assets/css/base.css" />
+  <link rel="stylesheet" href="my-numbers.css" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%94%A2%3C/text%3E%3C/svg%3E" />
+</head>
+<body>
+  <div class="aurora" aria-hidden="true">
+    <span class="blob b1"></span>
+    <span class="blob b2"></span>
+    <span class="blob b3"></span>
+    <div class="grain"></div>
+  </div>
+
+  <main class="numbers-page">
+    <header class="topbar">
+      <a class="back-link" href="../" aria-label="Back to all tools">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+        <span class="mark" aria-hidden="true">🔢</span>
+        <span class="name">My Numbers</span>
+      </a>
+      <div class="topbar-actions">
+        <label class="sr-only" for="currency">Currency</label>
+        <select id="currency" class="currency-select"></select>
+        <button id="theme-btn" class="icon-btn" title="Change theme" aria-label="Change theme">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <p class="lede">
+      Enter your figures once and the money tools use them. You can still type something
+      different inside a tool to try it out, and that stays in that tool. Leave anything blank
+      that you don't know. It all stays in this browser.
+    </p>
+
+    <section class="card import-card" id="import-card" aria-labelledby="import-title" hidden>
+      <h2 class="panel-title" id="import-title">You've already entered some of this</h2>
+      <p class="hint">These come from tools you've used before.</p>
+      <ul class="import-list" id="import-list"></ul>
+      <button type="button" class="ctrl ctrl-primary text-btn" id="import-btn">Use these figures</button>
+    </section>
+
+    <div class="numbers-grid">
+      <form class="panel card" id="numbers-form" autocomplete="off">
+        <h2 class="panel-title">Each month</h2>
+
+        <div class="field">
+          <label for="income">Take-home pay</label>
+          <input type="number" id="income" min="0" step="any" inputmode="decimal" placeholder="e.g. 35000" aria-describedby="income-hint" />
+          <p class="hint" id="income-hint">What lands in your account after tax, in a normal month.</p>
+        </div>
+
+        <div class="field">
+          <label for="essentials">Regular bills</label>
+          <input type="number" id="essentials" min="0" step="any" inputmode="decimal" placeholder="e.g. 18000" aria-describedby="essentials-hint" />
+          <p class="hint" id="essentials-hint">Housing, food, transport, insurance, phone. Leave out loan and card payments.</p>
+        </div>
+
+        <div class="field">
+          <label for="debt">Loan and card payments</label>
+          <input type="number" id="debt" min="0" step="any" inputmode="decimal" placeholder="0" aria-describedby="debt-hint" />
+          <p class="hint" id="debt-hint">The monthly payments, not the total you owe.</p>
+        </div>
+
+        <div class="field">
+          <label for="saving">What you set aside</label>
+          <input type="number" id="saving" min="0" step="any" inputmode="decimal" placeholder="e.g. 5000" aria-describedby="saving-hint" />
+          <p class="hint" id="saving-hint">Everything you save or invest in a normal month.</p>
+        </div>
+
+        <h2 class="panel-title">What you have</h2>
+
+        <div class="field">
+          <label for="savings">Cash savings</label>
+          <input type="number" id="savings" min="0" step="any" inputmode="decimal" placeholder="e.g. 60000" aria-describedby="savings-hint" />
+          <p class="hint" id="savings-hint">Money you could spend within days. Not funds, shares or a pension.</p>
+        </div>
+
+        <div class="field">
+          <label for="investments">Investments</label>
+          <input type="number" id="investments" min="0" step="any" inputmode="decimal" placeholder="e.g. 200000" aria-describedby="investments-hint" />
+          <p class="hint" id="investments-hint">Index funds, shares and pension savings. Not the cash above.</p>
+        </div>
+
+        <div class="field">
+          <label for="netWorth">Net worth</label>
+          <input type="number" id="netWorth" step="any" inputmode="text" placeholder="e.g. 900000" aria-describedby="netWorth-hint" />
+          <p class="hint" id="netWorth-hint">Everything you own, including a home, minus everything you owe. It can be negative.</p>
+        </div>
+
+        <h2 class="panel-title">About you</h2>
+
+        <div class="field">
+          <label for="age">Age</label>
+          <input type="number" id="age" min="0" max="100" step="1" inputmode="numeric" placeholder="e.g. 34" aria-describedby="age-hint" />
+          <p class="hint" id="age-hint">Used to work out how old you would be when you could stop working.</p>
+        </div>
+
+        <p class="hint">Changing the currency changes the label only. It doesn't convert the amounts.</p>
+        <button type="button" class="ctrl ctrl-ghost text-btn reset-btn" id="reset-btn">Clear My Numbers</button>
+      </form>
+
+      <div class="numbers-side">
+        <section class="card side-card" aria-labelledby="glance-title">
+          <h2 class="panel-title" id="glance-title">At a glance</h2>
+          <p class="hint" id="glance-empty">Add your take-home pay and what you set aside to see how they fit together.</p>
+          <dl class="glance" id="glance"></dl>
+          <p class="glance-note" id="glance-note" hidden></p>
+        </section>
+
+        <section class="card side-card" aria-labelledby="uses-title">
+          <h2 class="panel-title" id="uses-title">Where they're used</h2>
+          <ul class="uses" id="uses"></ul>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- Theme picker -->
+  <div class="modal-backdrop" id="theme-modal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="theme-title">
+      <div class="modal-head">
+        <h2 id="theme-title">Theme</h2>
+        <button class="icon-btn" data-close aria-label="Close">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="theme-grid" id="theme-grid"></div>
+      </div>
+      <div class="modal-foot" style="justify-content:flex-end">
+        <button class="ctrl ctrl-primary text-btn" data-close>Done</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="js/main.js"></script>
+  <script type="module" src="../assets/js/palette.js"></script>
+</body>
+</html>
