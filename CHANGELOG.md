@@ -11,11 +11,11 @@ on `main` — so entries are grouped by date rather than version number.
 ### Added
 
 - **Dashboard** — the home page now opens with what you earn and how it splits
-  into must-haves, nice-to-haves and future savings, with anything not accounted
-  for shown separately and one suggestion for what to look at next. Amounts can
+  into must-haves, nice-to-haves and future savings, with what you have left
+  each month next to your pay, and one suggestion for what to look at next. Amounts can
   be hidden. First-time visitors get a short setup under the introduction.
-- **Nice-to-haves in My Numbers** — gym and memberships, shopping, restaurants,
-  and anything you add.
+- **Nice-to-haves in My Numbers** — one amount for what you could go without, such
+  as the gym, shopping and restaurants.
 - **My Numbers** — enter your pay, bills, savings, investments, net worth and age
   once, and five money tools use them. Type something different in a tool and it
   stays in that tool, with buttons to switch back or save it for the others.

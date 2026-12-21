@@ -36,7 +36,7 @@ No framework · no build step · no tracking · nothing leaves your device
 
 **[My Numbers](my-numbers/)** holds the figures the money tools share, such as pay,
 bills and savings, so you enter them once. The home page turns them into a dashboard: what you earn,
-your must-haves, your nice-to-haves and your future savings.
+your must-haves, nice-to-haves and future savings, and what you have left.
 
 Every tool stores its data in `localStorage`. There is no backend, no account,
 and no analytics — see [SECURITY.md](SECURITY.md) for what that means in practice.

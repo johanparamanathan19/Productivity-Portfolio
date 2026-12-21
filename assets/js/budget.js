@@ -5,7 +5,7 @@
  * here touches the page or decides wording; dashboard.js does that.
  */
 
-import { isBlank, niceTotal } from './profile.js';
+import { isBlank } from './profile.js';
 import { INDEFINITE, evaluate as evaluateRunway } from '../../tools/runway/js/model.js';
 
 /** The 50/30/20 rule of thumb, as shares of take-home pay. */
@@ -42,7 +42,7 @@ export function summarise(profile) {
   if (income <= 0) return { ready: false };
 
   const must = num(profile.essentials) + num(profile.debt);
-  const nice = niceTotal(profile);
+  const nice = num(profile.nice);
   const saving = num(profile.saving);
   // To the cent, so 0.1 + 0.2 never reads as money going missing.
   const left = Math.round((income - must - nice - saving) * 100) / 100;
@@ -54,13 +54,13 @@ export function summarise(profile) {
     must,
     nice,
     saving,
-    unaccounted: Math.max(0, left),
+    left: Math.max(0, left),
     over: Math.max(0, -left),
-    shares: { must: share(must), nice: share(nice), saving: share(saving), unaccounted: share(Math.max(0, left)) },
+    shares: { must: share(must), nice: share(nice), saving: share(saving), left: share(Math.max(0, left)) },
     yearlySaving: saving * 12,
     cashMonths: cashMonths(profile),
     debt: num(profile.debt),
-    missing: ['essentials', 'saving'].filter((f) => isBlank(profile[f])),
+    missing: ['essentials', 'nice', 'saving'].filter((f) => isBlank(profile[f])),
   };
 }
 
@@ -71,6 +71,6 @@ export function nextStep(b) {
   if (b.cashMonths === null) return 'cash-unknown';
   if (b.cashMonths !== INDEFINITE && b.cashMonths < CASH_TARGET_MONTHS) return 'cash-low';
   if (b.debt > 0) return 'debt';
-  if (b.shares.unaccounted >= LEFTOVER_WORTH_NAMING) return 'unaccounted';
+  if (b.shares.left >= LEFTOVER_WORTH_NAMING) return 'left';
   return 'future';
 }

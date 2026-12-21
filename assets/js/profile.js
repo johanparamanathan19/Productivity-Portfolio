@@ -21,16 +21,8 @@ const DEFAULT_CURRENCY = 'NOK';
 
 /** Every figure My Numbers holds. Money flows are monthly. */
 export const PROFILE_FIELDS = [
-  'income', 'essentials', 'debt', 'saving', 'savings', 'investments', 'netWorth', 'age',
+  'income', 'essentials', 'debt', 'nice', 'saving', 'savings', 'investments', 'netWorth', 'age',
 ];
-
-/** The nice-to-haves everyone starts with. People can add their own. */
-export const NICE_PRESETS = [
-  { id: 'gym', label: 'Gym and memberships' },
-  { id: 'shopping', label: 'Shopping' },
-  { id: 'restaurants', label: 'Restaurants' },
-];
-const MAX_CUSTOM_NICE = 20;
 
 // ---------- Values ----------
 
@@ -74,7 +66,7 @@ function yearlySpending(p) {
     const spent = Number(p.income) - Number(p.saving);
     return spent > 0 ? yearly(spent) : '';
   }
-  return isBlank(p.essentials) ? '' : yearly(Number(p.essentials) + (Number(p.debt) || 0) + niceTotal(p));
+  return isBlank(p.essentials) ? '' : yearly(Number(p.essentials) + (Number(p.debt) || 0) + (Number(p.nice) || 0));
 }
 
 const monthlyMoney = {
@@ -123,22 +115,12 @@ export const LINKS = {
 
 // ---------- The profile itself ----------
 
-/** Always the presets, in order, then whatever was added. Amounts are monthly. */
-function normaliseNice(raw) {
-  const rows = Array.isArray(raw) ? raw.filter((r) => r && typeof r === 'object') : [];
-  const presets = NICE_PRESETS.map((preset) => ({
-    ...preset, amount: clean(rows.find((r) => r.id === preset.id)?.amount),
-  }));
-  const custom = rows
-    .filter((r) => typeof r.id === 'string' && !NICE_PRESETS.some((preset) => preset.id === r.id))
-    .map((r) => ({ id: r.id, label: String(r.label ?? '').trim().slice(0, 40), amount: clean(r.amount) }))
-    .filter((r) => r.label || r.amount)
-    .slice(0, MAX_CUSTOM_NICE);
-  return [...presets, ...custom];
+/** Nice-to-haves were once a list of items. Add an old list up into one amount. */
+function singleAmount(value) {
+  if (!Array.isArray(value)) return value;
+  const amounts = value.map((r) => clean(r?.amount)).filter(Boolean).map(Number);
+  return amounts.length ? round2(amounts.reduce((sum, n) => sum + n, 0)) : '';
 }
-
-/** What the nice-to-haves add up to each month. */
-export const niceTotal = (p) => (p.nice || []).reduce((sum, r) => sum + (Number(r.amount) || 0), 0);
 
 /** Stored data can be anything, so every field is checked on the way in. */
 function normalise(raw) {
@@ -146,9 +128,8 @@ function normalise(raw) {
     currency: CURRENCIES.some((c) => c.code === raw.currency) ? raw.currency : DEFAULT_CURRENCY,
   };
   PROFILE_FIELDS.forEach((f) => {
-    p[f] = clean(raw[f], { allowNegative: f === 'netWorth' });
+    p[f] = clean(f === 'nice' ? singleAmount(raw[f]) : raw[f], { allowNegative: f === 'netWorth' });
   });
-  p.nice = normaliseNice(raw.nice);
   return p;
 }
 
@@ -159,7 +140,7 @@ export function loadProfile() {
   const raw = load(PROFILE_KEY, null);
   if (!raw || typeof raw !== 'object') return null;
   const p = normalise(raw);
-  return PROFILE_FIELDS.some((f) => !isBlank(p[f])) || p.nice.some((r) => r.amount) ? p : null;
+  return PROFILE_FIELDS.some((f) => !isBlank(p[f])) ? p : null;
 }
 
 /** The currency a tool should start in when it has nothing saved. */

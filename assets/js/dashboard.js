@@ -1,6 +1,6 @@
 /**
  * The dashboard on the home page: what you earn, and how it divides into
- * must-haves, nice-to-haves and future savings. The arithmetic is in
+ * must-haves, nice-to-haves and future savings, and what's left. The arithmetic is in
  * budget.js; the figures come from My Numbers (profile.js).
  *
  * With pay filled in it opens the page. Without it, a short setup sits
@@ -11,7 +11,7 @@ import { h } from './dom.js';
 import { load, save } from './store.js';
 import { CURRENCIES, buildFormatter } from './currency.js';
 import {
-  NICE_PRESETS, PROFILE_KEY, emptyProfile, findInTools, loadProfile, saveProfile,
+  PROFILE_KEY, emptyProfile, findInTools, loadProfile, saveProfile,
 } from './profile.js';
 import { CASH_TARGET_MONTHS, RULE, nextStep, summarise } from './budget.js';
 
@@ -28,7 +28,7 @@ function bar(b) {
     ['must', 'Must-haves', b.must],
     ['nice', 'Nice-to-haves', b.nice],
     ['saving', 'Future savings', b.saving],
-    ['left', 'Not accounted for', b.unaccounted],
+    ['left', 'Left over', b.left],
   ].filter(([, , amount]) => amount > 0);
   const share = (amount) => pct((amount / b.income) * 100);
   return h('div', {
@@ -52,10 +52,34 @@ function part(id, title, amount, share, details) {
   );
 }
 
+/** "a, b and c" */
+function listOf(items) {
+  if (items.length <= 1) return items[0] || '';
+  return `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
+}
+
+/** The answer most people come for: what remains once everything is paid. */
+function leftOver(b, money) {
+  if (b.over > 0) {
+    return h('div', {},
+      h('h2', {}, "You're short"),
+      h('p', { class: 'dash-total is-short' }, money(b.over)),
+      h('p', { class: 'dash-share' }, 'a month, after everything'),
+    );
+  }
+  return h('div', {},
+    h('h2', {}, 'You have left', b.left > 0 && h('span', { class: 'dash-key dash-left', 'aria-hidden': 'true' })),
+    h('p', { class: 'dash-total' }, money(b.left)),
+    h('p', { class: 'dash-share' }, b.missing.length
+      ? 'a month, after what you have filled in so far'
+      : `a month, after everything. ${pct(b.shares.left)} of your pay`),
+  );
+}
+
 /** What to say for each step budget.js can pick. */
 function stepContent(b, money) {
   const months = b.cashMonths === null ? '' : b.cashMonths.toFixed(1).replace(/\.0$/, '');
-  const missing = { essentials: 'your regular bills', saving: 'what you set aside' };
+  const missing = { essentials: 'your regular bills', nice: 'your nice-to-haves', saving: 'what you set aside' };
   return {
     over: {
       title: 'More is going out than coming in',
@@ -64,7 +88,7 @@ function stepContent(b, money) {
     },
     missing: {
       title: 'Fill in the rest',
-      text: `Add ${b.missing.map((f) => missing[f]).join(' and ')} to see the full split.`,
+      text: `Add ${listOf(b.missing.map((f) => missing[f]))} to see what you really have left. Enter 0 if there's nothing.`,
       link: [NUMBERS, 'Add them'],
     },
     'cash-unknown': {
@@ -82,10 +106,10 @@ function stepContent(b, money) {
       text: `${money(b.debt)} a month goes to loans and cards. See when you'd be done, and which to pay off first.`,
       link: ['tools/debt/', 'Open Debt Escape Plan'],
     },
-    unaccounted: {
-      title: 'Find the rest',
-      text: `${money(b.unaccounted)} a month isn't in any of the three groups. Add what it goes to, or set it aside.`,
-      link: [`${NUMBERS}#nice`, 'Add nice-to-haves'],
+    left: {
+      title: 'Is the rest still there at the end of the month?',
+      text: "If it is, you could set more aside. If it isn't, your bills or nice-to-haves are probably higher than you entered.",
+      link: [NUMBERS, 'Update the figures'],
     },
     future: {
       title: 'See where this leads',
@@ -104,9 +128,13 @@ function dashboard(profile, b, repaint) {
 
   return [
     h('div', { class: 'dash-head' },
-      h('div', {},
-        h('h2', { id: 'dash-title', tabindex: '-1' }, 'You earn'),
-        h('p', { class: 'dash-income' }, money(b.income), h('span', {}, ' a month after tax')),
+      h('div', { class: 'dash-totals' },
+        h('div', {},
+          h('h2', { id: 'dash-title', tabindex: '-1' }, 'You earn'),
+          h('p', { class: 'dash-total' }, money(b.income)),
+          h('p', { class: 'dash-share' }, 'a month after tax'),
+        ),
+        leftOver(b, money),
       ),
       h('div', { class: 'dash-actions' },
         h('button', {
@@ -127,16 +155,12 @@ function dashboard(profile, b, repaint) {
       part('must', 'Must-haves', money(b.must), b.shares.must, spent([
         ['Regular bills', profile.essentials], ['Loans and cards', profile.debt],
       ])),
-      part('nice', 'Nice-to-haves', money(b.nice), b.shares.nice,
-        spent(profile.nice.map((r) => [r.label || 'Other', r.amount]))),
+      part('nice', 'Nice-to-haves', money(b.nice), b.shares.nice, []),
       part('saving', 'Future savings', money(b.saving), b.shares.saving, b.saving > 0 ? [
         ['In a year', money(b.yearlySaving)],
         ['In 10 years, before growth', money(b.yearlySaving * 10)],
       ] : []),
     ),
-    b.unaccounted > 0 && h('p', { class: 'dash-left' },
-      h('span', { class: 'dash-key dash-left-key', 'aria-hidden': 'true' }),
-      `Not accounted for: ${money(b.unaccounted)}, ${pct(b.shares.unaccounted)} of your pay`),
     h('div', { class: 'dash-next' },
       h('div', {}, h('h3', {}, step.title), h('p', {}, step.text)),
       h('a', { class: 'profile-strip-link', href: step.link[0] }, step.link[1]),
@@ -151,7 +175,6 @@ function setup(onDone) {
   const stored = loadProfile();
   const found = stored ? null : findInTools();
   const start = stored || found?.profile || emptyProfile();
-  const niceAmount = (id) => start.nice.find((r) => r.id === id).amount;
 
   const currency = h('select', { id: 'dash-currency', class: 'dash-currency' },
     CURRENCIES.map((c) => h('option', { value: c.code }, c.code)));
@@ -192,7 +215,7 @@ function setup(onDone) {
           income: inputs.income.value,
           essentials: inputs.essentials.value,
           saving: inputs.saving.value,
-          nice: start.nice.map((r) => (inputs[r.id] ? { ...r, amount: inputs[r.id].value } : r)),
+          nice: inputs.nice.value,
         });
         onDone();
       },
@@ -200,8 +223,8 @@ function setup(onDone) {
     },
     field('income', 'Take-home pay', start.income, 'e.g. 35000', true),
     field('essentials', 'Must-haves: regular bills', start.essentials, 'e.g. 18000'),
+    field('nice', 'Nice-to-haves', start.nice, 'e.g. 4000'),
     field('saving', 'Set aside for the future', start.saving, 'e.g. 5000'),
-    NICE_PRESETS.map((r) => field(r.id, r.label, niceAmount(r.id), '0')),
     h('button', { type: 'submit', class: 'ctrl ctrl-primary text-btn' }, 'Show my dashboard')),
   ];
 }

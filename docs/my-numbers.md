@@ -35,8 +35,7 @@ has no *Save to My Numbers*.
 **Cash, investments and net worth are never mapped onto each other.** They are
 three different quantities, and mixing them gives a confident, wrong answer.
 
-Nice-to-haves are a list of their own, used by the [dashboard](dashboard.md) and
-that yearly total. The affordability and runway tools don't ask for them.
+Nice-to-haves are used by the [dashboard](dashboard.md) and that yearly total. The affordability and runway tools don't ask for them.
 
 ## Currency
 
