@@ -9,6 +9,7 @@
 import { initTheme, mountThemePicker } from '../../../assets/js/theme.js';
 import { bindModals, openModal } from '../../../assets/js/modal.js';
 import { load, save } from '../../../assets/js/store.js';
+import { defaultCurrency } from '../../../assets/js/profile.js';
 import { showToast } from '../../../assets/js/toast.js';
 import { CURRENCIES, buildFormatter } from '../../../assets/js/currency.js';
 import {
@@ -93,7 +94,7 @@ function loadState() {
   const saved = load(STORAGE_KEY, null);
   state = saved && typeof saved === 'object'
     ? { ...structuredClone(DEFAULT_STATE), ...saved }
-    : structuredClone(DEFAULT_STATE);
+    : { ...structuredClone(DEFAULT_STATE), currency: defaultCurrency() };
   if (!Array.isArray(state.debts) || state.debts.length === 0) {
     state.debts = [makeDebt()];
   }
@@ -610,7 +611,7 @@ function init() {
   });
 
   el.resetBtn.addEventListener('click', () => {
-    state = structuredClone(DEFAULT_STATE);
+    state = { ...structuredClone(DEFAULT_STATE), currency: defaultCurrency() };
     state.debts = [makeDebt()];
     update({ repaintForm: true });
     showToast('Cleared');

@@ -413,3 +413,35 @@ html.palette-open { overflow: hidden; }
   }
   .blob { animation: none; }
 }
+
+/* ---------- My Numbers strip --------------------------------
+   Built by assets/js/profile-strip.js above each money tool's form. */
+.profile-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 20px;
+  padding: 11px 16px;
+  border: 1px solid var(--stroke);
+  border-radius: 14px;
+  background: var(--surface);
+}
+.profile-strip-text { margin: 0; flex: 1 1 320px; color: var(--text-dim); font-size: 13.5px; line-height: 1.5; }
+.profile-strip-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.profile-strip-btn {
+  min-height: 34px;
+  padding: 6px 13px;
+  border: 1px solid var(--stroke);
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+.profile-strip-btn:hover { border-color: var(--accent); }
+.profile-strip-btn[hidden] { display: none; }
+.profile-strip-link { color: var(--accent); font-size: 13px; font-weight: 600; text-underline-offset: 3px; }

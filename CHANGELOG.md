@@ -10,6 +10,11 @@ on `main` — so entries are grouped by date rather than version number.
 
 ### Added
 
+- **My Numbers** — enter your pay, bills, savings, investments, net worth and age
+  once, and five money tools use them. Type something different in a tool and it
+  stays in that tool, with buttons to switch back or save it for the others.
+  Figures already in the tools can be brought in, and are never overwritten
+  silently. Linked from the home page and ⌘K search.
 - **Manifestation** — a scroll story that lays out the theory of *Outsmarting
   Reality* by Nero Knowledge: the book's definition (no longer emotionally
   dependent on seeing reality change; good with it and good without it), a

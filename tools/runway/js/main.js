@@ -9,6 +9,8 @@
 import { initTheme, mountThemePicker } from '../../../assets/js/theme.js';
 import { bindModals, openModal } from '../../../assets/js/modal.js';
 import { load, save } from '../../../assets/js/store.js';
+import { defaultCurrency, loadProfile, pull } from '../../../assets/js/profile.js';
+import { mountProfileStrip } from '../../../assets/js/profile-strip.js';
 import { showToast } from '../../../assets/js/toast.js';
 import { CURRENCIES, buildFormatter } from '../../../assets/js/currency.js';
 import { INDEFINITE, evaluate, purchaseImpact } from './model.js';
@@ -64,11 +66,14 @@ const el = {
 
 let money = (n) => String(Math.round(n));
 let state = structuredClone(DEFAULT_STATE);
+/** The My Numbers strip, once mounted. See assets/js/profile-strip.js. */
+let profileStrip = null;
 
 // ---------- Persistence ----------
 
 function persist() {
   save(STORAGE_KEY, state);
+  profileStrip?.edited();
 }
 
 /** Best-effort only: a missing or unreadable value must never throw. */
@@ -91,6 +96,8 @@ function loadState() {
   const saved = load(STORAGE_KEY, null);
   if (saved && typeof saved === 'object') {
     state = { ...structuredClone(DEFAULT_STATE), ...saved };
+    Object.assign(state, pull('runway', state));
+    save(STORAGE_KEY, state);
     return;
   }
 
@@ -98,7 +105,8 @@ function loadState() {
   // storage, if it has one. Never overwrites anything of this tool's own,
   // since this branch only runs when this tool has no saved state yet.
   state = structuredClone(DEFAULT_STATE);
-  prefillFromAffordabilityTool();
+  if (loadProfile()) Object.assign(state, pull('runway', state));
+  else prefillFromAffordabilityTool();
 
   // Persist immediately, not on the next edit — otherwise "no saved state"
   // stays true and a later visit re-derives the prefill from whatever the
@@ -367,6 +375,18 @@ function init() {
   money = buildFormatter(state.currency);
   render();
 
+  profileStrip = mountProfileStrip('runway', {
+    form: el.form,
+    read: () => state,
+    write: (patch) => {
+      Object.assign(state, patch);
+      writeForm();
+      money = buildFormatter(state.currency);
+      render();
+      persist();
+    },
+  });
+
   el.form.addEventListener('input', () => update());
   el.form.addEventListener('change', () => update());
   el.currency.addEventListener('change', () => update());
@@ -374,8 +394,9 @@ function init() {
   el.impactAmount.addEventListener('input', () => update());
 
   el.resetBtn.addEventListener('click', () => {
-    state = structuredClone(DEFAULT_STATE);
+    state = { ...structuredClone(DEFAULT_STATE), currency: defaultCurrency() };
     writeForm();
+    money = buildFormatter(state.currency);
     render();
     persist();
     showToast('Cleared');

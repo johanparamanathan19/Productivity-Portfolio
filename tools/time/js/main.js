@@ -9,6 +9,8 @@
 import { initTheme, mountThemePicker } from '../../../assets/js/theme.js';
 import { bindModals, openModal } from '../../../assets/js/modal.js';
 import { load, save } from '../../../assets/js/store.js';
+import { defaultCurrency, loadProfile, pull } from '../../../assets/js/profile.js';
+import { mountProfileStrip } from '../../../assets/js/profile-strip.js';
 import { showToast } from '../../../assets/js/toast.js';
 import { CURRENCIES, buildFormatter } from '../../../assets/js/currency.js';
 import { HOURS_PER_YEAR, PRESET_CATEGORIES, TYPICAL_WEEK, evaluate } from './model.js';
@@ -48,11 +50,14 @@ const el = {
 
 let money = (n) => String(Math.round(n));
 let state = structuredClone(DEFAULT_STATE);
+/** The My Numbers strip, once mounted. See assets/js/profile-strip.js. */
+let profileStrip = null;
 
 // ---------- Persistence ----------
 
 function persist() {
   save(STORAGE_KEY, state);
+  profileStrip?.edited();
 }
 
 /** Best-effort only: a missing or unreadable value must never throw. */
@@ -70,6 +75,8 @@ function loadState() {
   const saved = load(STORAGE_KEY, null);
   if (saved && Array.isArray(saved.categories)) {
     state = saved;
+    Object.assign(state, pull('time', state));
+    save(STORAGE_KEY, state);
     return;
   }
 
@@ -77,8 +84,12 @@ function loadState() {
   // own storage, if it has one. Never overwrites anything of this tool's
   // own, since this branch only runs when this tool has no saved state yet.
   state = structuredClone(DEFAULT_STATE);
-  const inferred = salaryFromAffordabilityTool();
-  if (inferred) state.salary = String(inferred);
+  if (loadProfile()) {
+    Object.assign(state, pull('time', state));
+  } else {
+    const inferred = salaryFromAffordabilityTool();
+    if (inferred) state.salary = String(inferred);
+  }
 
   // Persist immediately, not on the next edit — otherwise nothing has
   // actually been written yet, "no saved state" stays true, and a later
@@ -354,6 +365,17 @@ function init() {
   renderCategoryList();
   update();
 
+  profileStrip = mountProfileStrip('time', {
+    form: el.form,
+    read: () => state,
+    write: (patch) => {
+      Object.assign(state, patch);
+      el.currency.value = state.currency;
+      el.salary.value = state.salary;
+      update({ persistToo: true });
+    },
+  });
+
   el.currency.addEventListener('change', () => {
     state.currency = el.currency.value;
     update({ persistToo: true });
@@ -367,7 +389,7 @@ function init() {
   el.addBtn.addEventListener('click', addCustomCategory);
 
   el.resetBtn.addEventListener('click', () => {
-    state = structuredClone(DEFAULT_STATE);
+    state = { ...structuredClone(DEFAULT_STATE), currency: defaultCurrency() };
     el.currency.value = state.currency;
     el.salary.value = state.salary;
     renderCategoryList();

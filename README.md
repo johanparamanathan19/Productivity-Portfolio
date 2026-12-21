@@ -34,6 +34,9 @@ No framework · no build step · no tracking · nothing leaves your device
 | ♟️ | **[Game Theory](tools/game-theory/)** | An interactive board for taking apart any game, from a classroom to a war between states, in five stations built on the *Predictive History* approach: leverage, rules, incentives, nested games, power, hidden coordination, and predictions with falsifiers |
 | 💎 | **[Value Generation](tools/value-generation/)** | Work out what your business is worth to the people who buy from it, in seven steps from the *Value Generation* workbook: what people get, where you sit on desirability and scarcity, the seven forms of value, the shuffle, fake value, three games for finding new value, and a strategy hierarchy on one page |
 
+**[My Numbers](my-numbers/)** holds the figures the money tools share, such as pay,
+bills and savings, so you enter them once.
+
 Every tool stores its data in `localStorage`. There is no backend, no account,
 and no analytics — see [SECURITY.md](SECURITY.md) for what that means in practice.
 
@@ -57,6 +60,8 @@ Then visit <http://localhost:8000>.
 │   ├── css/            tokens.css · base.css · home.css · guide.css (shared by the step-by-step guides)
 │   └── js/             tools.js · theme.js · modal.js · store.js · toast.js · home.js · currency.js
 │                       dom.js · form.js · rail.js (shared builders) · palette.js (⌘K search)
+│                       profile.js · profile-strip.js (My Numbers)
+├── my-numbers/         The page for the figures the money tools share
 ├── docs/               Design notes for the non-obvious parts
 └── tools/
     ├── pomodoro/       index.html · pomodoro.css · js/ (12 modules)
@@ -88,8 +93,10 @@ for dialogs, `toast.js` for status messages, `theme.js` for the palette.
 
 ### Design notes
 
-Two parts are worth reading about before changing them:
+A few parts are worth reading about before changing them:
 
+- **[My Numbers](docs/my-numbers.md)** — how the money tools share figures, and
+  why a figure you typed in a tool is never overwritten silently.
 - **[The affordability model](docs/affordability-model.md)** — which published
   guidelines the calculator applies, and why it answers *how much* rather than
   just *whether*.
