@@ -34,6 +34,9 @@ const el = {
 const input = (field) => document.getElementById(field);
 const labelOf = (field) => document.querySelector(`label[for="${field}"]`).textContent;
 
+/** What the form held when it was last filled or saved. */
+let shown = null;
+
 /** Set right after clearing, until the next edit. */
 let undoClear = null;
 
@@ -48,19 +51,27 @@ function readForm() {
 function writeForm(p) {
   el.currency.value = p.currency;
   PROFILE_FIELDS.forEach((f) => { input(f).value = p[f]; });
+  shown = readForm();
 }
 
 /**
  * Saves when you leave a field, not on each keystroke. Halfway through typing
  * 30000 the field reads 3000, which could match a figure a tool is holding
  * and make that tool follow by accident.
+ *
+ * Only what was edited here is saved, on top of what is stored now, so a form
+ * that has gone out of date can't undo a newer change.
  */
 function commit() {
   const next = readForm();
-  const before = loadProfile() || emptyProfile();
-  if (['currency', ...PROFILE_FIELDS].every((f) => next[f] === before[f])) return;
+  const edited = ['currency', ...PROFILE_FIELDS].filter((f) => next[f] !== shown[f]);
+  if (!edited.length) return;
   undoClear = null;
-  saveProfile(next);
+  shown = next;
+  saveProfile({
+    ...(loadProfile() || { currency: next.currency }),
+    ...Object.fromEntries(edited.map((f) => [f, next[f]])),
+  });
   render();
 }
 
