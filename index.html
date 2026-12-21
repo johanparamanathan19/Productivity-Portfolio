@@ -24,6 +24,7 @@
   <link rel="stylesheet" href="assets/css/tokens.css" />
   <link rel="stylesheet" href="assets/css/base.css" />
   <link rel="stylesheet" href="assets/css/home.css" />
+  <link rel="stylesheet" href="assets/css/dashboard.css" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%232f7d5b'/%3E%3Ctext x='50' y='68' font-size='52' font-family='Georgia,serif' fill='%23eaf5ee' text-anchor='middle'%3EJP%3C/text%3E%3C/svg%3E" />
 </head>
 <body>
@@ -69,19 +70,17 @@
         </div>
       </section>
 
+      <!-- ---------- Dashboard ----------
+           Drawn by assets/js/dashboard.js, which moves it above the hero once
+           there are figures to show. -->
+      <section id="dashboard" aria-labelledby="dash-title" hidden></section>
+
       <!-- ---------- Tools ---------- -->
       <section id="tools">
         <div class="section-head">
           <h2>The tools</h2>
           <p>Each one does its own job and stores its data locally on your device.</p>
         </div>
-        <a class="numbers-card card" href="my-numbers/">
-          <span>
-            <strong>My Numbers</strong>
-            <span class="numbers-card-text" id="numbers-card-text">Enter your pay, bills and savings once, and the money tools use them.</span>
-          </span>
-          <span class="tool-open" id="numbers-card-action">Set up</span>
-        </a>
         <div class="tool-grid" id="tool-grid">
           <noscript>
             <p class="tool-tagline">

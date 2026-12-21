@@ -1,0 +1,114 @@
+/* ============================================================
+   Dashboard — the money overview on the home page
+   Built by assets/js/dashboard.js.
+   ============================================================ */
+
+/* The first three chart colours the time tool validated for every theme. */
+.dash {
+  --dash-must: #3987e5;
+  --dash-nice: #d95926;
+  --dash-saving: #199e70;
+  padding: clamp(20px, 3.4vw, 32px);
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+[data-theme='lavender'] .dash {
+  --dash-must: #2a78d6;
+  --dash-nice: #eb6834;
+  --dash-saving: #1baf7a;
+}
+
+.dash p, .dash h2, .dash h3, .dash dl, .dash dd { margin: 0; }
+.dash h2:focus { outline: none; }
+
+.dash-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 14px 24px; }
+.dash-head h2 { font-size: 20px; font-weight: 500; }
+.dash-income {
+  font-family: var(--font-display);
+  font-size: clamp(34px, 6vw, 50px);
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.dash-income span { font-family: var(--font-ui); font-size: 14.5px; color: var(--text-dim); }
+.dash-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+
+/* ---------- Bar -------------------------------------------- */
+.dash-bar { display: flex; gap: 2px; height: 24px; border-radius: 6px; overflow: hidden; }
+.dash-seg { min-width: 3px; flex-shrink: 1; }
+.dash-must { background: var(--dash-must); }
+.dash-nice { background: var(--dash-nice); }
+.dash-saving { background: var(--dash-saving); }
+/* Not a group of its own, so it gets a hatch instead of a colour. */
+.dash-seg.dash-left, .dash-left-key {
+  background: repeating-linear-gradient(135deg, var(--stroke) 0 4px, var(--track) 4px 8px);
+}
+.dash-key { flex: none; width: 12px; height: 12px; border-radius: 3px; }
+
+/* ---------- The three groups --------------------------------- */
+.dash-parts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }
+.dash-part h3 { display: flex; align-items: center; gap: 9px; font-family: var(--font-ui); font-size: 14.5px; font-weight: 600; }
+.dash-amount { padding-top: 6px; font-family: var(--font-display); font-size: 28px; font-variant-numeric: tabular-nums; }
+.dash-share { color: var(--text-dim); font-size: 13px; line-height: 1.5; }
+.dash-details { padding-top: 12px; }
+.dash-details div {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 7px 0;
+  border-top: 1px solid var(--stroke);
+  font-size: 13.5px;
+}
+.dash-details dt { min-width: 0; color: var(--text-dim); overflow-wrap: anywhere; }
+.dash-details dd { flex: none; font-variant-numeric: tabular-nums; }
+
+p.dash-left { display: flex; align-items: center; gap: 9px; color: var(--text-dim); font-size: 14px; }
+
+/* ---------- Next step --------------------------------------- */
+.dash-next {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--stroke);
+}
+.dash-next > div { flex: 1 1 340px; }
+.dash-next h3 { font-size: 18px; font-weight: 500; }
+.dash-next p { padding-top: 4px; color: var(--text-dim); font-size: 14px; line-height: 1.6; max-width: 62ch; }
+.dash-next .profile-strip-link { font-size: 14px; }
+.dash-note { color: var(--text-dim); font-size: 12px; line-height: 1.6; }
+
+/* ---------- Setup ------------------------------------------- */
+.dash-intro { padding-top: 6px; color: var(--text-dim); font-size: 14.5px; line-height: 1.6; max-width: 60ch; }
+.dash-form { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 18px; }
+.dash-field { display: flex; flex-direction: column; justify-content: flex-end; gap: 7px; }
+.dash-field label { color: var(--text-dim); font-size: 13px; font-weight: 500; }
+.dash-field input, .dash-currency {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--stroke);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 16px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.dash-field input::placeholder { color: var(--text-dim); font-weight: 400; }
+.dash-field input { -moz-appearance: textfield; appearance: textfield; }
+.dash-field input::-webkit-outer-spin-button,
+.dash-field input::-webkit-inner-spin-button { appearance: none; margin: 0; }
+.dash-form button { justify-self: start; grid-column: 1 / -1; }
+
+@media (max-width: 760px) {
+  .dash-parts { grid-template-columns: 1fr; gap: 24px; }
+  .dash-form { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 420px) {
+  .dash-form { grid-template-columns: 1fr; }
+}
+
+#dashboard { scroll-margin-top: 20px; }

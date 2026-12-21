@@ -24,6 +24,14 @@ export const PROFILE_FIELDS = [
   'income', 'essentials', 'debt', 'saving', 'savings', 'investments', 'netWorth', 'age',
 ];
 
+/** The nice-to-haves everyone starts with. People can add their own. */
+export const NICE_PRESETS = [
+  { id: 'gym', label: 'Gym and memberships' },
+  { id: 'shopping', label: 'Shopping' },
+  { id: 'restaurants', label: 'Restaurants' },
+];
+const MAX_CUSTOM_NICE = 20;
+
 // ---------- Values ----------
 
 export const isBlank = (value) => String(value ?? '').trim() === '';
@@ -59,14 +67,14 @@ const perYear = (field, label) => ({
 
 /**
  * What leaves the account in a year: pay minus savings when both are known,
- * otherwise the named bills. The runway tool reasons the same way.
+ * otherwise the named bills and nice-to-haves. The runway tool reasons the same way.
  */
 function yearlySpending(p) {
   if (!isBlank(p.income) && !isBlank(p.saving)) {
     const spent = Number(p.income) - Number(p.saving);
     return spent > 0 ? yearly(spent) : '';
   }
-  return isBlank(p.essentials) ? '' : yearly(Number(p.essentials) + (Number(p.debt) || 0));
+  return isBlank(p.essentials) ? '' : yearly(Number(p.essentials) + (Number(p.debt) || 0) + niceTotal(p));
 }
 
 const monthlyMoney = {
@@ -115,6 +123,23 @@ export const LINKS = {
 
 // ---------- The profile itself ----------
 
+/** Always the presets, in order, then whatever was added. Amounts are monthly. */
+function normaliseNice(raw) {
+  const rows = Array.isArray(raw) ? raw.filter((r) => r && typeof r === 'object') : [];
+  const presets = NICE_PRESETS.map((preset) => ({
+    ...preset, amount: clean(rows.find((r) => r.id === preset.id)?.amount),
+  }));
+  const custom = rows
+    .filter((r) => typeof r.id === 'string' && !NICE_PRESETS.some((preset) => preset.id === r.id))
+    .map((r) => ({ id: r.id, label: String(r.label ?? '').trim().slice(0, 40), amount: clean(r.amount) }))
+    .filter((r) => r.label || r.amount)
+    .slice(0, MAX_CUSTOM_NICE);
+  return [...presets, ...custom];
+}
+
+/** What the nice-to-haves add up to each month. */
+export const niceTotal = (p) => (p.nice || []).reduce((sum, r) => sum + (Number(r.amount) || 0), 0);
+
 /** Stored data can be anything, so every field is checked on the way in. */
 function normalise(raw) {
   const p = {
@@ -123,6 +148,7 @@ function normalise(raw) {
   PROFILE_FIELDS.forEach((f) => {
     p[f] = clean(raw[f], { allowNegative: f === 'netWorth' });
   });
+  p.nice = normaliseNice(raw.nice);
   return p;
 }
 
@@ -133,7 +159,7 @@ export function loadProfile() {
   const raw = load(PROFILE_KEY, null);
   if (!raw || typeof raw !== 'object') return null;
   const p = normalise(raw);
-  return PROFILE_FIELDS.some((f) => !isBlank(p[f])) ? p : null;
+  return PROFILE_FIELDS.some((f) => !isBlank(p[f])) || p.nice.some((r) => r.amount) ? p : null;
 }
 
 /** The currency a tool should start in when it has nothing saved. */
