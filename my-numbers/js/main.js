@@ -8,11 +8,11 @@
 import { initTheme, mountThemePicker } from '../../assets/js/theme.js';
 import { bindModals, openModal } from '../../assets/js/modal.js';
 import { showToast } from '../../assets/js/toast.js';
-import { h } from '../../assets/js/dom.js';
+import { h, uid } from '../../assets/js/dom.js';
 import { CURRENCIES, buildFormatter } from '../../assets/js/currency.js';
 import {
-  LINKS, PROFILE_FIELDS, clearProfile, describeStored, emptyProfile,
-  findInTools, followProfile, isBlank, loadProfile, saveProfile,
+  LINKS, NICE_PRESETS, PROFILE_FIELDS, clearProfile, describeStored, emptyProfile,
+  findInTools, followProfile, isBlank, loadProfile, niceTotal, saveProfile,
 } from '../../assets/js/profile.js';
 import { INDEFINITE, evaluate as evaluateRunway } from '../../tools/runway/js/model.js';
 
@@ -29,6 +29,8 @@ const el = {
   glanceEmpty: $('#glance-empty'),
   glanceNote: $('#glance-note'),
   uses: $('#uses'),
+  niceList: $('#nice-list'),
+  niceAdd: $('#nice-add'),
 };
 
 const input = (field) => document.getElementById(field);
@@ -40,17 +42,61 @@ let shown = null;
 /** Set right after clearing, until the next edit. */
 let undoClear = null;
 
+// ---------- Nice-to-haves ----------
+
+const isPreset = (id) => NICE_PRESETS.some((r) => r.id === id);
+
+function niceRow({ id, label, amount }) {
+  const amountId = uid('nice');
+  const amountInput = h('input', {
+    id: amountId, class: 'nice-amount', type: 'number', min: '0', step: 'any', inputmode: 'decimal', placeholder: '0',
+    'aria-label': isPreset(id) ? null : 'Amount each month',
+  });
+  amountInput.value = amount;
+  if (isPreset(id)) {
+    return h('li', { 'data-id': id }, h('label', { for: amountId }, label), h('div', { class: 'field' }, amountInput));
+  }
+
+  const labelInput = h('input', {
+    class: 'nice-label', type: 'text', maxlength: '40', placeholder: 'e.g. Streaming', 'aria-label': 'What it is',
+  });
+  labelInput.value = label;
+  const row = h('li', { 'data-id': id },
+    h('div', { class: 'field' }, labelInput),
+    h('div', { class: 'field' }, amountInput),
+    h('button', {
+      type: 'button',
+      class: 'nice-remove',
+      'aria-label': 'Remove this nice-to-have',
+      onclick: () => {
+        row.remove();
+        commit();
+        renderGlance();
+        el.niceAdd.focus();
+      },
+    }, '×'));
+  return row;
+}
+
+const readNice = () => Array.from(el.niceList.children, (row) => ({
+  id: row.dataset.id,
+  label: row.querySelector('.nice-label')?.value ?? row.querySelector('label').textContent,
+  amount: row.querySelector('.nice-amount').value,
+}));
+
 // ---------- Form <-> profile ----------
 
 function readForm() {
   const p = { currency: el.currency.value };
   PROFILE_FIELDS.forEach((f) => { p[f] = input(f).value; });
+  p.nice = readNice();
   return p;
 }
 
 function writeForm(p) {
   el.currency.value = p.currency;
   PROFILE_FIELDS.forEach((f) => { input(f).value = p[f]; });
+  el.niceList.replaceChildren(...p.nice.map(niceRow));
   shown = readForm();
 }
 
@@ -65,6 +111,7 @@ function writeForm(p) {
 function commit() {
   const next = readForm();
   const edited = ['currency', ...PROFILE_FIELDS].filter((f) => next[f] !== shown[f]);
+  if (JSON.stringify(next.nice) !== JSON.stringify(shown.nice)) edited.push('nice');
   if (!edited.length) return;
   undoClear = null;
   shown = next;
@@ -102,9 +149,9 @@ function renderGlance() {
   el.glance.hidden = rows.length === 0;
   el.glanceEmpty.hidden = rows.length > 0;
 
-  const over = n('essentials') + n('debt') + n('saving') - n('income');
+  const over = n('essentials') + n('debt') + niceTotal(p) + n('saving') - n('income');
   el.glanceNote.hidden = !(n('income') > 0 && over > 0);
-  el.glanceNote.textContent = `Bills, debt payments and saving add up to ${money(over)} more than your pay. One of them may be off.`;
+  el.glanceNote.textContent = `Bills, debt payments, nice-to-haves and saving add up to ${money(over)} more than your pay. One of them may be off.`;
 }
 
 function useRow(id) {
@@ -175,6 +222,12 @@ function init() {
   el.currency.addEventListener('change', () => { commit(); renderGlance(); });
   // Closing the tab or following a link doesn't always fire `change` first.
   window.addEventListener('pagehide', commit);
+
+  el.niceAdd.addEventListener('click', () => {
+    const row = niceRow({ id: `n${Date.now().toString(36)}`, label: '', amount: '' });
+    el.niceList.append(row);
+    row.querySelector('.nice-label').focus();
+  });
 
   el.importBtn.addEventListener('click', () => {
     const found = findInTools();

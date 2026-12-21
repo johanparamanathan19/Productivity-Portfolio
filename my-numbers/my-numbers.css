@@ -136,3 +136,21 @@
   .panel, .side-card, .import-card { padding: 20px; }
   .uses li { flex-direction: column; align-items: flex-start; gap: 8px; }
 }
+
+/* ---------- Nice-to-haves ------------------------------------ */
+.nice-hint { margin-bottom: 14px; }
+.nice-list { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.nice-list li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 130px) 34px; align-items: center; gap: 10px; }
+.nice-list label { font-size: 14px; }
+.nice-list .field { margin: 0; }
+.nice-remove {
+  width: 34px; height: 34px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--text-dim);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+.nice-remove:hover { background: var(--surface-2); color: var(--text); }

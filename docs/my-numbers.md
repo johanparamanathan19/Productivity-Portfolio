@@ -29,11 +29,14 @@ tool's data, so no tool's storage format had to change.
 | Net worth | World |
 
 FI's yearly spending is worked out from pay minus saving, or from bills plus
-debt payments when either is missing. That total can't be split back up, so it
+debt payments and nice-to-haves when either is missing. That total can't be split back up, so it
 has no *Save to My Numbers*.
 
 **Cash, investments and net worth are never mapped onto each other.** They are
 three different quantities, and mixing them gives a confident, wrong answer.
+
+Nice-to-haves are a list of their own, used by the [dashboard](dashboard.md) and
+that yearly total. The affordability and runway tools don't ask for them.
 
 ## Currency
 
